@@ -127,3 +127,21 @@ calendar:selected {
 .workspace-active {
   border-bottom: 3px solid $accent;
 }
+
+.bluetooth-button {
+  outline: none;
+  border: none;
+  background: transparent;
+}
+
+.bluetooth-widget-container {
+  min-width: 200px;
+}
+
+.bluetooth-switch {
+  background-color: red;
+}
+
+.bluetooth-switch slider {
+  background: blue;
+}

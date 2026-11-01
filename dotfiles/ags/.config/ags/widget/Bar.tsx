@@ -4,6 +4,7 @@ import Battery from "./components/bar/Battery"
 import Time from "./components/bar/Time"
 import Volume from "./components/bar/Volume"
 import Workspaces from "./components/bar/Workspaces"
+import Bluetooth from "./components/bar/Bluetooth"
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   const { TOP, LEFT, RIGHT } = Astal.WindowAnchor
@@ -24,6 +25,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         <Workspaces />
         <Time />
         <box spacing={15} class="utils" $type="end">
+          <Bluetooth />
           <Volume />
           <Battery />
         </box>
