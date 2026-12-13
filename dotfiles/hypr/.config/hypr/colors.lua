@@ -2,4 +2,5 @@
 return {
 	active_border = { colors = { "#ff6c91", "#ff9e46" }, angle = 45 },
 	inactive_border = "#302038",
+	floating_border = "#cf8fdb",
 }

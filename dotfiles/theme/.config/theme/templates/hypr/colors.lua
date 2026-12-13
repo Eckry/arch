@@ -2,4 +2,5 @@
 return {
 	active_border = { colors = { "{{primary}}", "{{secondary}}" }, angle = 45 },
 	inactive_border = "{{surface}}",
+	floating_border = "{{tertiary}}",
 }
