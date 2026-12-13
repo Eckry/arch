@@ -1,45 +1,37 @@
 #!/bin/bash
+# Sets up this Arch configuration on a PC that already has a basic archinstall.
+#
+#   ./install.sh                 run every module in order
+#   ./install.sh dotfiles shell  run only these modules
+#
+# Each file in install/ named NN-name.sh is a module. To add a step, add a file.
+set -euo pipefail
 
-pacman_packages="$(cat "./packages/pacman.txt" | tr '\n' ' ')"
-aur_packages="$(cat "./packages/aur.txt" | tr '\n' ' ')"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$REPO_DIR/install/lib.sh"
 
-echo "====== INSTALLING PACMAN PACKAGES ====="
-sudo pacman -S --needed $pacman_packages
+find_module() {
+  local module
+  for module in "$REPO_DIR"/install/[0-9][0-9]-"$1".sh; do
+    [[ -f $module ]] && { echo "$module"; return; }
+  done
+  die "unknown module: $1"
+}
 
-echo "====== INSTALLING AUR ====="
-cd ..
-git clone https://aur.archlinux.org/yay.git
-cd yay
-makepkg -si
-cd ..
-cd arch
+[[ $EUID -ne 0 ]] || die "run this as your normal user, it calls sudo when needed"
 
-echo "====== INSTALLING AUR PACKAGES ====="
-yay -S $aur_packages
+modules=()
+if (($#)); then
+  for name in "$@"; do
+    module="$(find_module "$name")"
+    modules+=("$module")
+  done
+else
+  modules=("$REPO_DIR"/install/[0-9][0-9]-*.sh)
+fi
 
-mkdir ~/Pictures
-cp ./wallpapers/wp.jpg ~/Pictures/wp.jpg
-
-sudo systemctl enable --now bluetooth
-sudo systemctl enable --now ntpd
-
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-
-sudo ufw enable
-
-npm install -g sass
-
-git clone https://github.com/aylur/astal.git
-cd astal/lib/battery
-
-meson setup build
-meson install -C build
-
-cd ..
-cd astal/lib/workspace
-
-meson setup build
-meson install -C build
-
-cd ..
+for module in "${modules[@]}"; do
+  log "$(basename "$module" .sh)"
+  bash "$module"
+done
+log "done"
