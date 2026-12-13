@@ -1,0 +1,29 @@
+# Colors match hypr/colors.lua. See mako(5); reload with: makoctl reload
+font=JetBrainsMono Nerd Font 11
+background-color=#05292EE6
+text-color=#D4E994
+border-color=#47835D
+progress-color=over #235744
+
+border-size=2
+border-radius=12
+padding=12
+margin=10
+width=360
+height=160
+anchor=top-right
+max-icon-size=48
+max-visible=5
+default-timeout=5000
+
+[urgency=low]
+border-color=#0C3935
+default-timeout=3000
+
+[urgency=critical]
+border-color=#C8E690
+default-timeout=0
+
+# Toggle with: makoctl mode -t do-not-disturb
+[mode=do-not-disturb]
+invisible=1
