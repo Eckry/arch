@@ -1,0 +1,7 @@
+hotspot_x = 0.5
+hotspot_y = 0.5
+
+define_override = default
+define_override = arrow
+
+define_size = 0, crosshair.svg

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Changes the colors of the bar, window borders, notifications and lock screen.
+# Changes the colors of the bar, window borders, notifications, lock screen and
+# mouse cursor.
 #
 #   theme          list the themes
 #   theme <name>   apply one, or apply it again after editing it
@@ -12,6 +13,8 @@ set -euo pipefail
 
 CONFIG="$HOME/.config"
 ROOT="$CONFIG/theme"
+ICONS="$HOME/.local/share/icons"
+CURSOR=theme_BlackCrosshair-Hypr
 
 die() { printf 'theme: %s\n' "$*" >&2; exit 1; }
 
@@ -46,10 +49,25 @@ render() {
   done < <(cd "$ROOT/templates" && find . -type f -printf '%P\n')
 }
 
+# Hyprland only reads compiled cursors. The fixed date gives the same file for
+# the same colors, so applying a theme again changes nothing in the repo.
+build_cursor() {
+  local tmp
+  tmp="$(mktemp -d)"
+  cp -r "$ROOT/cursor" "$tmp/source"
+  find "$tmp/source" -type f -exec touch -d 2000-01-01 {} +
+  hyprcursor-util --create "$tmp/source" --output "$tmp" >/dev/null
+  mkdir -p "$ICONS/$CURSOR/hyprcursors"
+  cat "$tmp/$CURSOR/manifest.hl" > "$ICONS/$CURSOR/manifest.hl"
+  cat "$tmp/$CURSOR/hyprcursors/crosshair.hlc" > "$ICONS/$CURSOR/hyprcursors/crosshair.hlc"
+  rm -rf "$tmp"
+}
+
 # Each app reloads only if it is running.
 reload_apps() {
   systemctl --user try-restart bar 2>/dev/null || true
   hyprctl reload >/dev/null 2>&1 || true
+  hyprctl setcursor "${CURSOR#theme_}" "${HYPRCURSOR_SIZE:-20}" >/dev/null 2>&1 || true
 }
 
 apply_theme() {
@@ -63,6 +81,7 @@ apply_theme() {
     mkdir -p "$(dirname "$CONFIG/$file")"
     cat "$out/$file" > "$CONFIG/$file"
   done < <(cd "$out" && find . -type f -printf '%P\n')
+  build_cursor
   echo "$1" > "$ROOT/current"
   reload_apps
   trap - EXIT
@@ -71,6 +90,6 @@ apply_theme() {
 
 case "${1:-}" in
   "") list_themes ;;
-  -*) sed -n '2,11s/^# \{0,1\}//p' "$0" ;;
+  -*) sed -n '2,12s/^# \{0,1\}//p' "$0" ;;
   *) apply_theme "$1" ;;
 esac

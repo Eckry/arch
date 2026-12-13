@@ -65,10 +65,11 @@ theme           # list them
 theme sunset    # apply one
 ```
 
-It changes the bar, window borders, notifications, lock screen and yazi. For the
-login and boot screens, run `./install.sh login boot` afterwards. To make a
-new one, copy a file in `~/.config/theme/themes/`, change its colors and apply
-it. To add another app, add a template in `~/.config/theme/templates/`.
+It changes the bar, window borders, notifications, lock screen, mouse cursor and
+yazi. For the login and boot screens, run `./install.sh login boot` afterwards.
+To make a new one, copy a file in `~/.config/theme/themes/`, change its colors
+and apply it. To add another app, add a template in
+`~/.config/theme/templates/`.
 
 ## Shortcuts
 

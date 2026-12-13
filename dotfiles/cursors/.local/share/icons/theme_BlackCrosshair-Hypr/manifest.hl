@@ -1,4 +1,4 @@
 name = BlackCrosshair-Hypr
-description = Minimal black crosshair cursor
+description = Minimal crosshair cursor with the main color of the theme
 version = 1.0
 cursors_directory = hyprcursors
