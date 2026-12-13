@@ -1,0 +1,62 @@
+@use "theme" as *;
+
+window.Bar {
+  background: transparent;
+  color: $accent;
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  font-weight: bold;
+
+  // The bar itself has no background, only its groups do.
+  .bar {
+    margin: $gap $gap 0;
+  }
+
+  .group {
+    background: $background;
+    border: 2px solid $background-alt;
+    border-radius: $radius;
+    padding: 3px;
+  }
+
+  // Everything inside a group that can be pressed or read.
+  .workspace,
+  .clock > button,
+  .bluetooth > button,
+  .volume,
+  .battery {
+    all: unset;
+    border-radius: $radius;
+    padding: 2px 10px;
+    min-height: 20px;
+    transition: background 150ms;
+  }
+
+  .workspace:hover,
+  .clock > button:hover,
+  .bluetooth > button:hover,
+  .volume:hover {
+    background: $green-dark;
+  }
+
+  .workspace.active {
+    background: $accent;
+    color: $background;
+  }
+
+  .volume.muted {
+    color: $green;
+  }
+
+  .battery.charging {
+    color: $yellow;
+  }
+
+  .battery.low {
+    color: $red;
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}

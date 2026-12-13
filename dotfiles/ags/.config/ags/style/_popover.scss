@@ -1,0 +1,52 @@
+@use "theme" as *;
+
+window.Bar popover > contents {
+  background: $background;
+  color: $text;
+  border: 2px solid $green-dark;
+  border-radius: $radius;
+  box-shadow: none;
+  margin-top: $gap;
+  padding: 12px;
+}
+
+.menu {
+  min-width: 240px;
+
+  .title {
+    font-size: 15px;
+  }
+
+  .action {
+    background: $background-alt;
+    color: $accent;
+    border: none;
+    border-radius: $radius;
+    box-shadow: none;
+
+    &:hover {
+      background: $green-dark;
+    }
+  }
+
+  .device {
+    padding: 6px 4px;
+
+    &.connected {
+      color: $accent;
+      font-weight: bold;
+    }
+  }
+
+  switch {
+    background: $background-alt;
+
+    &:checked {
+      background: $green;
+    }
+
+    > slider {
+      background: $text;
+    }
+  }
+}
