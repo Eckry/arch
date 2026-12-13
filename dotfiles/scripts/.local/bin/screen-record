@@ -1,5 +1,6 @@
 #!/bin/bash
-# Records the screen without sound. Run it again to stop.
+# Records the screen and the sound of the PC, even when it is muted. The
+# microphone is not recorded. Run it again to stop.
 # Drag to choose an area, or click to record the whole screen.
 set -euo pipefail
 
@@ -16,7 +17,7 @@ file="$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
 
 notify --expire-time=2000 "Recording" "SUPER + SHIFT + Print to stop"
 # Most players need an even size and this pixel format.
-if wf-recorder -g "$area" -f "$file" \
+if wf-recorder -g "$area" -f "$file" --audio=@DEFAULT_MONITOR@ \
   -F "crop=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" >/dev/null 2>&1; then
   wl-copy --type text/uri-list "file://$file"
   notify "Recording saved and copied" "$file"
