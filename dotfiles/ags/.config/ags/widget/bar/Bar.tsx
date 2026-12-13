@@ -4,6 +4,7 @@ import { Astal, Gdk } from "ags/gtk4"
 import Battery from "./Battery"
 import Clock from "./Clock"
 import Media from "./Media"
+import Notifications from "./Notifications"
 import Power from "./Power"
 import QuickSettings from "./QuickSettings"
 import Tray from "./Tray"
@@ -47,6 +48,7 @@ export default function Bar({ gdkmonitor }: Props) {
           <QuickSettings />
           <Volume />
           <Battery />
+          <Notifications />
           <Power />
         </box>
       </centerbox>

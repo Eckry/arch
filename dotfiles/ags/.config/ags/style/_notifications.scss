@@ -1,0 +1,118 @@
+@use "theme" as *;
+
+window.Notifications {
+  background: transparent;
+
+  .popups {
+    margin: $gap;
+  }
+
+  .card {
+    min-width: 340px;
+    background: $background;
+    border: 2px solid $border;
+
+    &.critical {
+      border-color: $error;
+    }
+  }
+}
+
+.card {
+  background: $surface;
+  color: $text;
+  border-radius: 16px;
+  padding: 12px;
+
+  .picture {
+    border-radius: 10px;
+  }
+
+  .summary {
+    color: $primary;
+    font-weight: bold;
+  }
+
+  .time {
+    color: $muted;
+    font-size: 12px;
+  }
+
+  &.critical .summary {
+    color: $error;
+  }
+
+  .close,
+  .actions > button {
+    all: unset;
+    border-radius: 10px;
+    padding: 4px;
+    transition: background 150ms;
+
+    &:hover {
+      background: $hover;
+    }
+  }
+
+  .actions > button {
+    background: $surface;
+    color: $secondary;
+    padding: 6px 10px;
+  }
+}
+
+window.Bar .notifications > button {
+  all: unset;
+  color: $secondary;
+  border-radius: $radius;
+  padding: 2px 10px;
+  min-height: 20px;
+  transition: background 150ms;
+
+  &:hover {
+    background: $hover;
+  }
+}
+
+.history {
+  .heading {
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .empty {
+    color: $muted;
+    padding: 24px;
+  }
+
+  .card .actions > button {
+    background: $background;
+  }
+
+  .clear {
+    all: unset;
+    color: $secondary;
+    border-radius: 10px;
+    padding: 4px 10px;
+
+    &:hover {
+      background: $surface;
+    }
+  }
+
+  switch {
+    background: $surface;
+    border: none;
+    outline: none;
+
+    &:checked {
+      background: $primary;
+    }
+
+    > slider {
+      background: $text;
+      border: none;
+      box-shadow: none;
+    }
+  }
+}
