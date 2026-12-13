@@ -12,6 +12,8 @@ max_height = 1200
 # Started from a shortcut there is no $EDITOR.
 [opener]
 edit = [{ run = "nvim %s", desc = "nvim", block = true }]
+# yazi waits until mpv closes, like with nvim.
+play = [{ run = "mpv %s", desc = "mpv", block = true }]
 
 [[plugin.prepend_fetchers]]
 url = "*"

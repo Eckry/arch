@@ -89,9 +89,10 @@ for _, app in ipairs(APP_WORKSPACES) do
 end
 
 hl.window_rule({
-	-- Also the window to choose files to upload or save
+	-- Also the window to choose files to upload or save. Videos have the same
+	-- size and place, so they cover yazi until they are closed.
 	name = "yazi",
-	match = { class = "yazi" },
+	match = { class = "yazi|mpv" },
 	float = true,
 	center = true,
 	size = { "monitor_w*0.7", "monitor_h*0.75" },
