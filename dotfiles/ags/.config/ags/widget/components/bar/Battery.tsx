@@ -8,11 +8,13 @@ export default function Battery() {
 
   const percentage = createBinding(battery, "percentage")
   const state = createBinding(battery, "state")
+  const isPresent = createBinding(battery, "isPresent")
 
   return (
     <box
       $type="end"
       class="BatteryBox"
+      visible={isPresent}
       valign={Gtk.Align.CENTER}
     >
       <box
