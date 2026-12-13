@@ -20,19 +20,23 @@ gjs
 glib2-devel
 go
 gobject-introspection
+grim
 grub
 gtk-layer-shell
 gtk3
 gtk4
 gtk4-layer-shell
+hypridle
 hyprland
 hyprlauncher
+hyprlock
 hyprpaper
 hyprpolkitagent
 imagemagick
 iw
 jq
 kitty
+libnotify
 linux
 linux-firmware
 lua51
@@ -45,6 +49,7 @@ neovim
 networkmanager
 ninja
 noto-fonts
+noto-fonts-emoji
 npm
 ntp
 obsidian
@@ -61,6 +66,7 @@ qt5-wayland
 qt6-wayland
 resvg
 ripgrep
+slurp
 sof-firmware
 stow
 sudo
@@ -76,6 +82,7 @@ usbutils
 vala
 wireless-regdb
 wireplumber
+wl-clipboard
 xdg-desktop-portal-hyprland
 xorg-xcursorgen
 yazi
