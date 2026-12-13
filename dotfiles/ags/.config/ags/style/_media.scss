@@ -1,0 +1,53 @@
+@use "theme" as *;
+
+window.Bar {
+  .media-toggle,
+  .media > button {
+    all: unset;
+    color: $tertiary;
+    border-radius: $radius;
+    padding: 2px 10px;
+    min-height: 20px;
+    transition: background 150ms;
+
+    &:hover {
+      background: $hover;
+    }
+  }
+}
+
+.media-panel {
+  .cover {
+    border-radius: 12px;
+  }
+
+  .title {
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .artist {
+    color: $muted;
+  }
+
+  .media-button {
+    all: unset;
+    color: $text;
+    border-radius: 99px;
+    padding: 10px;
+    transition: background 150ms;
+
+    &:hover {
+      background: $surface;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+    }
+
+    &.main {
+      background: linear-gradient(90deg, $primary, $secondary);
+      color: $on-accent;
+    }
+  }
+}

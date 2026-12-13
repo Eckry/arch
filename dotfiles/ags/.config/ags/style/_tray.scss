@@ -1,0 +1,27 @@
+@use "theme" as *;
+
+window.Bar {
+  .tray-item {
+    all: unset;
+    border-radius: $radius;
+    padding: 2px 8px;
+    min-height: 20px;
+    transition: background 150ms;
+
+    &:hover {
+      background: $hover;
+    }
+  }
+
+  // Menus drawn from what each app sends.
+  popover.menu modelbutton {
+    border-radius: 12px;
+    padding: 8px 10px;
+
+    &:hover,
+    &:selected {
+      background: $surface;
+      color: $text;
+    }
+  }
+}
