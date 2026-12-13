@@ -2,7 +2,7 @@ import app from "ags/gtk4/app"
 import { Astal, Gtk } from "ags/gtk4"
 import Cairo from "cairo"
 import level from "../../lib/osd"
-import { percent } from "../../utils/format"
+import Percent from "../shared/Percent"
 
 /** Shows the volume or brightness for a moment after it changes. */
 export default function Osd() {
@@ -23,7 +23,7 @@ export default function Osd() {
       <box class="osd" spacing={12}>
         <image iconName={level.as((current) => current?.icon ?? "")} pixelSize={20} />
         <levelbar hexpand valign={Gtk.Align.CENTER} value={value} />
-        <label class="numeric" widthChars={4} xalign={1} label={value.as(percent)} />
+        <Percent value={value} xalign={1} />
       </box>
     </window>
   )

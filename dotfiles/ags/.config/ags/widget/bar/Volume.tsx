@@ -1,7 +1,7 @@
 import Wp from "gi://AstalWp"
 import { createBinding } from "ags"
 import { Gtk } from "ags/gtk4"
-import { percent } from "../../utils/format"
+import Percent from "../shared/Percent"
 
 const STEP = 0.05
 
@@ -30,7 +30,7 @@ export default function Volume() {
       />
       <box spacing={6}>
         <image iconName={createBinding(speaker, "volumeIcon")} pixelSize={16} />
-        <label class="numeric" label={createBinding(speaker, "volume").as(percent)} />
+        <Percent value={createBinding(speaker, "volume")} />
       </box>
     </button>
   )

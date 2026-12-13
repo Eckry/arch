@@ -1,6 +1,6 @@
 import { createBinding, createComputed } from "ags"
 import battery, { describe, LOW } from "../../lib/battery"
-import { percent } from "../../utils/format"
+import Percent from "../shared/Percent"
 
 export default function Battery() {
   const percentage = createBinding(battery, "percentage")
@@ -21,7 +21,7 @@ export default function Battery() {
       spacing={6}
     >
       <image iconName={createBinding(battery, "batteryIconName")} pixelSize={16} />
-      <label class="numeric" label={percentage.as(percent)} />
+      <Percent value={percentage} />
     </box>
   )
 }

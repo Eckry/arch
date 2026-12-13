@@ -1,5 +1,5 @@
 import { Accessor } from "ags"
-import { percent } from "../../utils/format"
+import Percent from "./Percent"
 
 interface Props {
   icon: Accessor<string> | string
@@ -30,7 +30,7 @@ export default function LevelSlider({ icon, value, onChange, onIconClicked, tool
           return false
         }}
       />
-      <label class="numeric" widthChars={4} xalign={1} label={value.as(percent)} />
+      <Percent value={value} xalign={1} />
     </box>
   )
 }
