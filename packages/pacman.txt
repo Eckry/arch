@@ -48,6 +48,7 @@ lua51-luarocks
 luarocks
 man-db
 meson
+mpv
 neovim
 networkmanager
 ninja
