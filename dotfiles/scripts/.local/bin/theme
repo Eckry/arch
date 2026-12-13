@@ -50,7 +50,6 @@ render() {
 reload_apps() {
   systemctl --user try-restart bar 2>/dev/null || true
   hyprctl reload >/dev/null 2>&1 || true
-  makoctl reload 2>/dev/null || true
 }
 
 apply_theme() {

@@ -42,7 +42,6 @@ linux-firmware
 lua51
 lua51-luarocks
 luarocks
-mako
 man-db
 meson
 neovim
