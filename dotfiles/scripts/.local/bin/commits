@@ -1,0 +1,129 @@
+#!/bin/bash
+# Creates the commits described in commits.txt, at the root of the repo.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  commits           show the planned commits
+  commits --apply   create them and delete commits.txt
+  commits --help
+
+commits.txt format (paths are relative to the repo root, folders allowed):
+
+  @branch feature/name        optional, created if it does not exist
+  @commit
+  type(scope): subject
+
+  Optional body.
+  @files
+  path/one
+  path/two
+
+Repeat @commit/@files for each commit. Whole files only: a file cannot be
+split between commits. If any commit fails, all of them are undone.
+EOF
+}
+
+die() { printf 'commits: %s\n' "$*" >&2; exit 1; }
+
+# Fills: branch, messages[i], files[i] (newline-separated).
+parse_plan() {
+  local line section="" i=-1
+  branch="" messages=() files=()
+  while IFS= read -r line || [[ -n $line ]]; do
+    case "$line" in
+      "@branch "*) branch="${line#@branch }" ;;
+      @commit) i=$((i + 1)); messages[i]=""; files[i]=""; section=message ;;
+      @files) ((i >= 0)) || die "@files before @commit"; section=files ;;
+      *)
+        case "$section" in
+          message) messages[i]+="$line"$'\n' ;;
+          files) [[ -z ${line// /} ]] || files[i]+="$line"$'\n' ;;
+          *) [[ -z ${line// /} ]] || die "unexpected line: $line" ;;
+        esac ;;
+    esac
+  done < "$PLAN"
+}
+
+show_plan() {
+  local i
+  [[ -z $branch ]] || printf 'Branch: %s\n' "$branch"
+  for i in "${!messages[@]}"; do
+    printf '\n[%d] %s\n' "$((i + 1))" "${messages[i]%%$'\n'*}"
+    printf '%s' "${files[i]}" | sed 's/^/      /'
+  done
+}
+
+# Checks everything that can be checked before touching the repo.
+validate_plan() {
+  local i file
+  local -A seen=()
+  ((${#messages[@]})) || die "commits.txt has no commits"
+  git diff --cached --quiet || die "there are staged changes, commit or unstage them first"
+  for i in "${!messages[@]}"; do
+    [[ -n ${messages[i]%%$'\n'*} ]] || die "commit $((i + 1)) has no subject"
+    [[ -n ${files[i]} ]] || die "commit $((i + 1)) has no files"
+    while IFS= read -r file; do
+      [[ -z ${seen[$file]:-} ]] || die "$file is in more than one commit"
+      seen[$file]=1
+      [[ -n "$(git status --porcelain -- "$file")" ]] || die "no changes in $file"
+    done < <(printf '%s' "${files[i]}")
+  done
+}
+
+switch_branch() {
+  [[ -n $branch && $branch != "$(git branch --show-current)" ]] || return 0
+  if git show-ref --verify --quiet "refs/heads/$branch"; then
+    git switch -q "$branch"
+  else
+    git switch -q -c "$branch"
+  fi
+}
+
+create_commit() {
+  local paths
+  mapfile -t paths < <(printf '%s' "$2")
+  git add -A -- "${paths[@]}" && printf '%s' "$1" | git commit -q -F -
+}
+
+apply_plan() {
+  local i start
+  switch_branch
+  start="$(git rev-parse HEAD)"
+  for i in "${!messages[@]}"; do
+    if ! create_commit "${messages[i]}" "${files[i]}"; then
+      git reset -q "$start"
+      die "commit $((i + 1)) failed, no commits were created and your files are intact"
+    fi
+  done
+  rm "$PLAN"
+  git log --reverse --format='%h %s' "$start..HEAD"
+  [[ -z "$(git status --porcelain)" ]] || { echo; echo "Not committed:"; git status --short; }
+}
+
+main() {
+  local action="${1:-}"
+  case "$action" in
+    "" | --apply) ;;
+    -h | --help) usage; return ;;
+    *) usage >&2; exit 1 ;;
+  esac
+
+  local root
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git repo"
+  cd "$root"
+  export GIT_LITERAL_PATHSPECS=1
+  PLAN="$root/commits.txt"
+  [[ -f $PLAN ]] || die "nothing planned, $PLAN does not exist"
+
+  parse_plan
+  if [[ $action == --apply ]]; then
+    validate_plan
+    apply_plan
+  else
+    show_plan
+  fi
+}
+
+main "$@"
