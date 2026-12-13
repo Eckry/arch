@@ -3,13 +3,11 @@ import { createBinding, For } from "ags"
 import { Gtk } from "ags/gtk4"
 import { iconForClass } from "../../lib/appIcons"
 import hyprland, { focusRelativeWorkspace, focusWorkspace } from "../../lib/hyprland"
+import { windowsIn } from "../../lib/windows"
 
 function Workspace({ workspace }: { workspace: AstalHyprland.Workspace }) {
   const focused = createBinding(hyprland, "focusedWorkspace")
-
-  // Do not read workspace.clients here: while a window closes it still points
-  // to the destroyed window, and touching it crashes the whole bar.
-  const windowClass = createBinding(workspace, "lastClient").as((client) => client?.class ?? "")
+  const windows = windowsIn(workspace.id)
 
   return (
     <button
@@ -18,11 +16,11 @@ function Workspace({ workspace }: { workspace: AstalHyprland.Workspace }) {
     >
       <box spacing={6}>
         <label label={String(workspace.id)} />
-        <image
-          visible={windowClass.as(Boolean)}
-          gicon={windowClass.as(iconForClass)}
-          pixelSize={16}
-        />
+        <box spacing={4} visible={windows.as((list) => list.length > 0)}>
+          <For each={windows} id={({ address }) => address}>
+            {({ windowClass }) => <image gicon={iconForClass(windowClass)} pixelSize={16} />}
+          </For>
+        </box>
       </box>
     </button>
   )
