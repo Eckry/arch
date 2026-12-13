@@ -3,6 +3,8 @@
 -- require("myColors")
 
 local colors = require("colors")
+local host = require("host")
+local gpu = require("gpu")
 
 
 ------------------
@@ -10,12 +12,10 @@ local colors = require("colors")
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({
-  output   = "",
-  mode     = "1920x1090",
-  position = "auto",
-  scale    = 1.25,
-})
+-- Per-PC values live in hosts/<hostname>.lua
+for _, monitor in ipairs(host.monitors) do
+  hl.monitor(monitor)
+end
 
 
 ---------------------
@@ -54,6 +54,10 @@ end)
 
 hl.env("HYPRCURSOR_SIZE", "20")
 hl.env("HYPRCURSOR_THEME", "BlackCrosshair-Hypr")
+
+for name, value in pairs(gpu.env()) do
+  hl.env(name, value)
+end
 
 
 -----------------------
