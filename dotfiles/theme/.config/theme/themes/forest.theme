@@ -1,0 +1,13 @@
+# The original green theme
+background = #05292e
+surface    = #0c3935
+hover      = #235744
+border     = #235744
+muted      = #61a375
+text       = #d4e994
+primary    = #c8e690
+secondary  = #c8e690
+tertiary   = #c8e690
+warning    = #ffe500
+error      = #ff0059
+on_accent  = #05292e

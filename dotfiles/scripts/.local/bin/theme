@@ -1,0 +1,77 @@
+#!/bin/bash
+# Changes the colors of the bar, window borders, notifications and lock screen.
+#
+#   theme          list the themes
+#   theme <name>   apply one, or apply it again after editing it
+#
+# A theme is a file in ~/.config/theme/themes with "name = #rrggbb" lines.
+# Each file in ~/.config/theme/templates is written to the same path inside
+# ~/.config, so to add an app, add a template. {{name}} gives "#rrggbb" and
+# {{name.hex}} gives "rrggbb".
+set -euo pipefail
+
+CONFIG="$HOME/.config"
+ROOT="$CONFIG/theme"
+
+die() { printf 'theme: %s\n' "$*" >&2; exit 1; }
+
+list_themes() {
+  local file name current
+  current="$(cat "$ROOT/current" 2>/dev/null || true)"
+  for file in "$ROOT"/themes/*.theme; do
+    name="$(basename "$file" .theme)"
+    [[ $name == "$current" ]] && echo "* $name" || echo "  $name"
+  done
+}
+
+# Turns a theme file into the sed script that fills the templates.
+sed_script() {
+  local key value
+  while read -r key _ value _; do
+    [[ -n $key && $key != \#* ]] || continue
+    [[ $value =~ ^#[0-9a-fA-F]{6}$ ]] || die "$key: '$value' is not a #rrggbb color"
+    printf 's/{{%s}}/%s/g\ns/{{%s\\.hex}}/%s/g\n' "$key" "$value" "$key" "${value#\#}"
+  done < "$1"
+}
+
+# Fills every template into a folder, so a mistake never leaves apps half done.
+render() {
+  local script="$1" out="$2" file missing
+  while IFS= read -r file; do
+    mkdir -p "$out/$(dirname "$file")"
+    sed -f <(printf '%s' "$script") "$ROOT/templates/$file" > "$out/$file"
+    if missing="$(grep -oE '\{\{[^}]+\}\}' "$out/$file" | sort -u | xargs)"; then
+      die "the theme has no $missing, used by $file"
+    fi
+  done < <(cd "$ROOT/templates" && find . -type f -printf '%P\n')
+}
+
+# Each app reloads only if it is running.
+reload_apps() {
+  systemctl --user try-restart bar 2>/dev/null || true
+  hyprctl reload >/dev/null 2>&1 || true
+  makoctl reload 2>/dev/null || true
+}
+
+apply_theme() {
+  local theme="$ROOT/themes/$1.theme" script out file
+  [[ -f $theme ]] || die "unknown theme: $1"
+  script="$(sed_script "$theme")"
+  out="$(mktemp -d)"
+  trap 'rm -rf "$out"' EXIT
+  render "$script" "$out"
+  while IFS= read -r file; do
+    mkdir -p "$(dirname "$CONFIG/$file")"
+    cat "$out/$file" > "$CONFIG/$file"
+  done < <(cd "$out" && find . -type f -printf '%P\n')
+  echo "$1" > "$ROOT/current"
+  reload_apps
+  trap - EXIT
+  rm -rf "$out"
+}
+
+case "${1:-}" in
+  "") list_themes ;;
+  -*) sed -n '2,11s/^# \{0,1\}//p' "$0" ;;
+  *) apply_theme "$1" ;;
+esac
