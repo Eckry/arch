@@ -3,6 +3,7 @@ import AstalNetwork from "gi://AstalNetwork"
 import { createBinding, createState, With } from "ags"
 import { Astal, Gtk } from "ags/gtk4"
 import { setDiscovery } from "../../lib/bluetooth"
+import { pauseOsd } from "../../lib/osd"
 import Panel, { Page } from "../quicksettings/Panel"
 
 function NetworkIcon() {
@@ -56,9 +57,13 @@ export default function QuickSettings() {
       </box>
       <popover
         hasArrow={false}
-        onShow={(self) => setKeyboard(self, true)}
+        onShow={(self) => {
+          setKeyboard(self, true)
+          pauseOsd(true)
+        }}
         onClosed={(self) => {
           setKeyboard(self, false)
+          pauseOsd(false)
           openPage("none")
         }}
       >

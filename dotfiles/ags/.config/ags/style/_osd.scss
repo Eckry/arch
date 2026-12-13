@@ -1,0 +1,38 @@
+@use "theme" as *;
+
+window.Osd {
+  background: transparent;
+
+  .osd {
+    min-width: 260px;
+    background: $background;
+    color: $text;
+    border: 2px solid $border;
+    border-radius: $radius;
+    margin-bottom: 80px;
+    padding: 12px 18px;
+
+    > image {
+      color: $primary;
+    }
+  }
+
+  levelbar {
+    trough {
+      all: unset;
+      background: $surface;
+      border-radius: 8px;
+      min-height: 8px;
+    }
+
+    block {
+      all: unset;
+      border-radius: 8px;
+      min-height: 8px;
+
+      &.filled {
+        background: linear-gradient(90deg, $primary, $secondary);
+      }
+    }
+  }
+}
