@@ -2,6 +2,7 @@
 vt = 1
 
 [default_session]
-# cage does not read the keyboard layout of the system.
-command = "env XKB_DEFAULT_LAYOUT=latam cage -s -m last -- regreet"
+# cage does not read the keyboard layout of the system. The first data folder
+# hides the sessions that do not work, see share/wayland-sessions.
+command = "env XKB_DEFAULT_LAYOUT=latam XDG_DATA_DIRS=/etc/greetd/share:/usr/local/share:/usr/share cage -s -m last -- regreet"
 user = "greeter"

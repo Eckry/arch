@@ -18,3 +18,5 @@ greeting_msg = "Hola de nuevo"
 [widget.clock]
 format = "%H:%M"
 resolution = "1s"
+# Replaced by the time zone of the PC in install/62-login.sh
+timezone = "@TIMEZONE@"
