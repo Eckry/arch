@@ -38,7 +38,7 @@ It asks for your password and some confirmations. If it stops, fix the error
 and run it again: finished steps are skipped or repeated safely. Files it
 replaces are moved to `~/.dotfiles-backup/`.
 
-Reboot, log in and run `start-hyprland`. The first time you open `nvim`, wait
+Reboot and log in. The first time you open `nvim`, wait
 for the plugins, language servers and formatters to install.
 
 ### 3. Your accounts
@@ -65,9 +65,18 @@ theme           # list them
 theme sunset    # apply one
 ```
 
-It changes the bar, window borders, notifications and lock screen. To make a
+It changes the bar, window borders, notifications, lock screen and yazi. For the
+login and boot screens, run `./install.sh login boot` afterwards. To make a
 new one, copy a file in `~/.config/theme/themes/`, change its colors and apply
 it. To add another app, add a template in `~/.config/theme/templates/`.
+
+## Shortcuts
+
+`SUPER + I` lists them all. They are defined in
+`dotfiles/hypr/.config/hypr/binds.lua`.
+
+Touchpad: three fingers sideways change workspace, up is fullscreen and down
+opens the dropdown terminal. Four fingers down close the window.
 
 ## Layout
 
