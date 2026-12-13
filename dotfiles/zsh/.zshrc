@@ -121,3 +121,12 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 export PATH="$HOME/.local/bin:$PATH"
+
+# Opens yazi and stays in the folder where you left it.
+y() {
+  local cwd_file="$(mktemp)" dir
+  yazi "$@" --cwd-file="$cwd_file"
+  dir="$(<"$cwd_file")"
+  rm -f "$cwd_file"
+  [[ -n $dir && $dir != "$PWD" ]] && cd "$dir"
+}

@@ -1,0 +1,10 @@
+[mgr]
+prepend_keymap = [
+  { on = "l", run = "plugin smart-enter", desc = "Enter the folder or open the file" },
+  { on = "<Enter>", run = "plugin smart-enter", desc = "Enter the folder or open the file" },
+  { on = ["g", "r"], run = "cd ~/repos", desc = "Go to ~/repos" },
+  { on = ["g", "p"], run = "cd ~/Pictures", desc = "Go to ~/Pictures" },
+  { on = ["g", "s"], run = "cd ~/Pictures/Screenshots", desc = "Go to the screenshots" },
+  { on = ["g", "v"], run = "cd ~/Videos", desc = "Go to ~/Videos" },
+  { on = "!", run = 'shell "$SHELL" --block', desc = "Open a shell here" },
+]

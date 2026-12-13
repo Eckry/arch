@@ -25,7 +25,7 @@ backup_conflicts() {
 
 # Real directories, so stow links inside them instead of linking them whole
 # and other programs do not end up writing into the repo.
-mkdir -p "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share/icons"
+mkdir -p "$HOME/.config/systemd/user" "$HOME/.config/yazi" "$HOME/.local/bin" "$HOME/.local/share/icons"
 
 for path in "$DOTFILES"/*/; do
   package="$(basename "$path")"
