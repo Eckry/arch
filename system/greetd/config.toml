@@ -2,7 +2,7 @@
 vt = 1
 
 [default_session]
-# cage does not read the keyboard layout of the system. The first data folder
-# hides the sessions that do not work, see share/wayland-sessions.
-command = "env XKB_DEFAULT_LAYOUT=latam XDG_DATA_DIRS=/etc/greetd/share:/usr/local/share:/usr/share cage -s -m last -- regreet"
+# /etc/greetd/share has the cursor and the sessions, and goes before the
+# folders of the system. Messages go to the journal: journalctl -t greeter
+command = "env XDG_DATA_DIRS=/etc/greetd/share:/usr/local/share:/usr/share HYPRLAND_NO_SD_TARGET=1 systemd-cat --identifier=greeter Hyprland --config /etc/greetd/hyprland.lua"
 user = "greeter"

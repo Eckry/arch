@@ -1,0 +1,8 @@
+# Replaces the session of the hyprland package. The messages go to the journal
+# (journalctl -t hyprland), so no text flashes before the desktop appears.
+[Desktop Entry]
+Name=Hyprland
+Comment=An intelligent dynamic tiling Wayland compositor
+Exec=systemd-cat --identifier=hyprland /usr/bin/start-hyprland
+Type=Application
+DesktopNames=Hyprland

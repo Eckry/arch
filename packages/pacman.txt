@@ -6,7 +6,6 @@ base-devel
 bluez
 bluez-utils
 brightnessctl
-cage
 cliphist
 cmake
 dart-sass
