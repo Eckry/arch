@@ -49,6 +49,7 @@ npm
 ntp
 obsidian
 openssh
+pacman-contrib
 pipewire
 pipewire-audio
 pipewire-pulse

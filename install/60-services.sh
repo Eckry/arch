@@ -7,4 +7,5 @@ sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw --force enable
 
-sudo systemctl enable --now NetworkManager bluetooth ntpd ufw fstrim.timer
+sudo systemctl enable --now \
+  NetworkManager bluetooth ntpd ufw fstrim.timer paccache.timer

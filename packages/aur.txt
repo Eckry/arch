@@ -1,5 +1,4 @@
 aylurs-gtk-shell
-bibata-cursor-theme
 brave-bin
 libastal-meta
 yay
