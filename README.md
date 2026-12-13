@@ -58,6 +58,17 @@ git -C ~/repos/arch remote set-url origin git@github.com:Eckry/arch.git
   that, copy `dotfiles/hypr/.config/hypr/hosts/ericktlap.lua` to
   `hosts/<hostname>.lua`.
 
+## Themes
+
+```bash
+theme           # list them
+theme sunset    # apply one
+```
+
+It changes the bar, window borders, notifications and lock screen. To make a
+new one, copy a file in `~/.config/theme/themes/`, change its colors and apply
+it. To add another app, add a template in `~/.config/theme/templates/`.
+
 ## Layout
 
 | Path | Content |
