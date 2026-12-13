@@ -1,0 +1,26 @@
+#!/bin/bash
+# Records the screen without sound. Run it again to stop.
+# Drag to choose an area, or click to record the whole screen.
+set -euo pipefail
+
+DIR="$HOME/Videos/Recordings"
+
+notify() { notify-send --app-name=screen-record "$@"; }
+
+# The running recording sees this signal, saves the file and notifies.
+pkill -INT -x wf-recorder && exit 0
+
+area="$(slurp -o)" || exit 0
+mkdir -p "$DIR"
+file="$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+
+notify --expire-time=2000 "Recording" "SUPER + SHIFT + Print to stop"
+# Most players need an even size and this pixel format.
+if wf-recorder -g "$area" -f "$file" \
+  -F "crop=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" >/dev/null 2>&1; then
+  wl-copy --type text/uri-list "file://$file"
+  notify "Recording saved and copied" "$file"
+else
+  notify --urgency=critical "The recording failed"
+  exit 1
+fi

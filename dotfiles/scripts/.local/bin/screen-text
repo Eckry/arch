@@ -1,0 +1,16 @@
+#!/bin/bash
+# Copies the text inside an area of the screen, in Spanish or English.
+set -euo pipefail
+
+notify() { notify-send --app-name=screen-text "$@"; }
+
+area="$(slurp)" || exit 0
+text="$(grim -g "$area" - | tesseract stdin stdout -l spa+eng 2>/dev/null)" ||
+  { notify "Could not read the text"; exit 1; }
+
+if [[ -z ${text//[[:space:]]/} ]]; then
+  notify "No text found"
+  exit
+fi
+printf '%s' "$text" | wl-copy
+notify "Text copied" "${text:0:200}"
