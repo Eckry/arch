@@ -1,0 +1,75 @@
+# Arch Linux setup
+
+My Arch configuration: Hyprland, AGS bar, kitty, zsh and Neovim. Clone it on
+another PC, run one script, and use it normally.
+
+## Install on a new PC
+
+### 1. Base system
+
+Boot the [Arch ISO](https://archlinux.org/download/) and connect to the
+internet (Wi-Fi: `iwctl`). Then run `archinstall` with these options:
+
+| Option | Value |
+|---|---|
+| Keyboard | `la-latin1` |
+| Locale | `es_ES.UTF-8` |
+| Bootloader | GRUB |
+| Hostname | a different one for each PC |
+| User | your user, **with sudo** |
+| Profile | Minimal |
+| Audio | PipeWire |
+| Kernel | `linux` |
+| Network | NetworkManager |
+| Timezone | yours |
+
+Reboot and log in as your user. For Wi-Fi, run `nmtui`.
+
+### 2. This configuration
+
+```bash
+sudo pacman -S git
+git clone https://github.com/Eckry/arch.git ~/repos/arch
+cd ~/repos/arch
+./install.sh
+```
+
+It asks for your password and some confirmations. If it stops, fix the error
+and run it again: finished steps are skipped or repeated safely. Files it
+replaces are moved to `~/.dotfiles-backup/`.
+
+Reboot, log in and run `start-hyprland`. The first time you open `nvim`, wait
+for the plugins, language servers and formatters to install.
+
+### 3. Your accounts
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+gh auth login       # choose SSH and let it create and upload a key
+git -C ~/repos/arch remote set-url origin git@github.com:Eckry/arch.git
+```
+
+## Settings for one PC
+
+- **Drivers** are detected: Intel, AMD and NVIDIA (`install/detect-hardware.sh`).
+- **Monitors** use their preferred resolution and an automatic scale. To change
+  that, copy `dotfiles/hypr/.config/hypr/hosts/ericktlap.lua` to
+  `hosts/<hostname>.lua`.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `install.sh` | runs the modules in `install/`; `./install.sh dotfiles` runs only one |
+| `dotfiles/` | one [stow](https://www.gnu.org/software/stow/) package per app, linked into `~` |
+| `packages/` | package lists, updated by a pacman hook on every install or remove |
+| `packages/hardware/` | drivers for each type of hardware |
+| `system/` | files installed outside the home directory |
+| `wallpapers/` | copied to `~/Pictures` |
+
+## Commits
+
+`commits` shows the commits planned in `commits.txt` and `commits --apply`
+creates them. See `commits --help`.
