@@ -22,7 +22,7 @@ gjs
 glib2-devel
 go
 gobject-introspection
-greetd-regreet
+greetd
 grim
 grub
 gtk-layer-shell

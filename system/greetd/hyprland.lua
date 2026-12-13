@@ -28,5 +28,5 @@ hl.config({
 })
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("regreet; hyprctl dispatch 'hl.dsp.exit()'")
+	hl.exec_cmd("gjs -m /etc/greetd/greeter/main.js @USER@; hyprctl dispatch 'hl.dsp.exit()'")
 end)

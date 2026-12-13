@@ -1,6 +1,0 @@
-# Hides this session from the login screen: it needs uwsm, which is not
-# installed, and it would be the one selected by default.
-[Desktop Entry]
-Type=Application
-Name=Hyprland (uwsm-managed)
-Hidden=true
