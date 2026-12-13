@@ -1,0 +1,7 @@
+[terminal]
+vt = 1
+
+[default_session]
+# cage does not read the keyboard layout of the system.
+command = "env XKB_DEFAULT_LAYOUT=latam cage -s -m last -- regreet"
+user = "greeter"
