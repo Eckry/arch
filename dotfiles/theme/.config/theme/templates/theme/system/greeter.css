@@ -3,40 +3,43 @@ window {
   background-color: {{background}};
 }
 
+/* Only the dots are visible. The outline keeps them readable on any wallpaper. */
 entry {
-  min-width: 460px;
+  min-width: 900px;
   min-height: 84px;
-  padding: 0 32px;
-  background-color: {{background}};
-  background-image: none;
+  padding: 0;
+  background: none;
   color: {{text}};
   caret-color: transparent;
-  border: 2px solid {{primary}};
-  border-radius: 24px;
+  border: none;
   outline: none;
   box-shadow: none;
-  font-size: 24px;
+  font-size: 32px;
+  text-shadow:
+    2px 0 {{background}}, -2px 0 {{background}},
+    0 2px {{background}}, 0 -2px {{background}},
+    1.5px 1.5px {{background}}, -1.5px 1.5px {{background}},
+    1.5px -1.5px {{background}}, -1.5px -1.5px {{background}};
   /* Space between the dots */
-  letter-spacing: 14px;
-  transition: 200ms;
+  letter-spacing: 18px;
+  transition: opacity 200ms;
 }
 
 entry.caps {
-  border-color: {{warning}};
+  color: {{warning}};
 }
 
 entry.checking {
-  border-color: {{secondary}};
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
+/* main.js empties the entry when this ends */
 entry.error {
-  border-color: {{error}};
-  animation: shake 400ms;
+  color: {{error}};
+  animation: shake 500ms;
 }
 
 @keyframes shake {
-  0% { background-color: {{error}}; }
   20%, 60% { transform: translateX(-14px); }
   40%, 80% { transform: translateX(14px); }
 }

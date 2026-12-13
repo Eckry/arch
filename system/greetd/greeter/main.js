@@ -1,4 +1,5 @@
-// Login screen: the wallpaper and a box for the password of one user.
+// Login screen: the wallpaper and, over it, a dot for each letter of the
+// password of one user.
 // Usage: gjs -m main.js <user>
 import Gdk from "gi://Gdk?version=4.0"
 import Gio from "gi://Gio"
@@ -8,6 +9,9 @@ import System from "system"
 import { login, WrongPassword } from "./greetd.js"
 
 const DIR = "/etc/greetd"
+
+// Time to see the red dots, a bit longer than the animation in greeter.css.
+const ERROR_MS = 600
 
 // The messages of the session go to the journal (journalctl -t hyprland), so
 // no text flashes before the desktop appears.
@@ -42,7 +46,7 @@ function watchCapsLock(widget, display) {
   update()
 }
 
-function PasswordBox(onLogin) {
+function PasswordDots(onLogin) {
   const entry = new Gtk.Entry({
     visibility: false,
     invisibleChar: "●".codePointAt(0),
@@ -52,9 +56,16 @@ function PasswordBox(onLogin) {
     valign: Gtk.Align.CENTER,
   })
 
-  entry.connect("changed", () => {
-    if (entry.text) entry.remove_css_class("error")
-  })
+  function reject() {
+    entry.remove_css_class("checking")
+    entry.add_css_class("error")
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, ERROR_MS, () => {
+      entry.text = ""
+      entry.remove_css_class("error")
+      entry.editable = true
+      return GLib.SOURCE_REMOVE
+    })
+  }
 
   entry.connect("activate", async () => {
     const password = entry.text
@@ -66,10 +77,7 @@ function PasswordBox(onLogin) {
       onLogin()
     } catch (error) {
       if (!(error instanceof WrongPassword)) logError(error, "login failed")
-      entry.text = ""
-      entry.editable = true
-      entry.remove_css_class("checking")
-      entry.add_css_class("error")
+      reject()
     }
   })
 
@@ -85,8 +93,8 @@ app.connect("activate", () => {
   const display = Gdk.Display.get_default()
   loadStyle(display)
 
-  const box = PasswordBox(() => app.quit())
-  watchCapsLock(box, display)
+  const dots = PasswordDots(() => app.quit())
+  watchCapsLock(dots, display)
 
   const overlay = new Gtk.Overlay({
     child: new Gtk.Picture({
@@ -94,12 +102,12 @@ app.connect("activate", () => {
       contentFit: Gtk.ContentFit.COVER,
     }),
   })
-  overlay.add_overlay(box)
+  overlay.add_overlay(dots)
 
   const window = new Gtk.ApplicationWindow({ application: app, child: overlay, decorated: false })
   window.fullscreen()
   window.present()
-  box.grab_focus()
+  dots.grab_focus()
 })
 
 GLib.set_prgname("arch.greeter")

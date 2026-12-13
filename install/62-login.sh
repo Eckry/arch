@@ -1,5 +1,5 @@
 #!/bin/bash
-# Graphical login screen: greetd starts a small Hyprland, which shows the box
+# Graphical login screen: greetd starts a small Hyprland, which shows the dots
 # for the password of the user that runs this (system/greetd/greeter).
 # Run it again after changing the theme. It is used from the next reboot.
 set -euo pipefail
