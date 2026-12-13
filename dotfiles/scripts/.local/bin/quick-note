@@ -1,0 +1,16 @@
+#!/bin/bash
+# Opens one note for quick ideas, inside the Obsidian vault when there is one.
+set -euo pipefail
+
+vaults="${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/obsidian.json"
+
+# The vault open now, or else the last one used.
+find_vault() {
+  [[ -f $vaults ]] || return 0
+  jq -r '[.vaults[]] | sort_by(.open == true, .ts) | last | .path // empty' "$vaults"
+}
+
+dir="$(find_vault)"
+[[ -d $dir ]] || dir="$HOME/Documents"
+mkdir -p "$dir"
+exec nvim "$dir/Notas rápidas.md"

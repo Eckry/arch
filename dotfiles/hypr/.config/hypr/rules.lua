@@ -1,7 +1,7 @@
 -- Window and workspace rules. When two rules match, the last one wins.
 -- To find the class and title of a window: hyprctl clients
 local colors = require("colors")
-local scratchpad = require("scratchpad")
+local scratchpads = require("scratchpads")
 
 -- Apps that always open on the same workspace.
 local APP_WORKSPACES = {
@@ -89,6 +89,7 @@ for _, app in ipairs(APP_WORKSPACES) do
 end
 
 hl.window_rule({
+	-- Also the window to choose files to upload or save
 	name = "yazi",
 	match = { class = "yazi" },
 	float = true,
@@ -97,13 +98,34 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	name = "dropdown-terminal",
-	match = { class = scratchpad.class },
-	workspace = scratchpad.workspace,
+	-- Clipboard history and the list of shortcuts
+	name = "popup",
+	match = { class = "popup" },
 	float = true,
-	size = { "monitor_w*0.8", "monitor_h*0.5" },
-	move = { "monitor_w*0.1", "60" },
+	center = true,
+	size = { "monitor_w*0.55", "monitor_h*0.65" },
 })
+
+hl.window_rule({
+	name = "screenshot-editor",
+	match = { class = "satty|com\\.gabm\\.satty" },
+	float = true,
+	center = true,
+})
+
+for name, pad in pairs(scratchpads.list) do
+	hl.window_rule({
+		name = "scratchpad-" .. name,
+		match = { class = pad.class },
+		workspace = scratchpads.workspace(name),
+		float = true,
+		size = { "monitor_w*" .. pad.width, "monitor_h*" .. pad.height },
+		move = {
+			"(monitor_w-window_w)*0.5",
+			pad.top and tostring(pad.top) or "(monitor_h-window_h)*0.5",
+		},
+	})
+end
 
 hl.window_rule({
 	name = "picture-in-picture",

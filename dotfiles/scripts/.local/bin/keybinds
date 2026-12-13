@@ -1,0 +1,17 @@
+#!/bin/bash
+# Lists the keyboard shortcuts that have a description in binds.lua.
+set -euo pipefail
+
+# Bits of the modifier mask used by Hyprland.
+# shellcheck disable=SC2016
+JQ='
+  def mods: [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]] as $names
+    | . as $mask | [$names[] | select(($mask / .[0] | floor) % 2 == 1) | .[1]];
+  def name: {"mouse:272": "left drag", "mouse:273": "right drag",
+    "mouse_down": "wheel down", "mouse_up": "wheel up"}[.]
+    // (if length == 1 then ascii_upcase else . end);
+  .[] | select(.description != "")
+  | [((.modmask | mods) + [.key | name] | join(" + ")), .description] | @tsv'
+
+hyprctl binds -j | jq -r "$JQ" | column -t -s $'\t' |
+  fzf --no-sort --layout=reverse --prompt='Shortcuts > ' >/dev/null || true
