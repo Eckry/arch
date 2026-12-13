@@ -1,0 +1,4 @@
+name = BlackCrosshair-Hypr
+description = Minimal black crosshair cursor
+version = 1.0
+cursors_directory = hyprcursors
