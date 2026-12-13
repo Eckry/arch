@@ -6,12 +6,12 @@ bluez
 bluez-utils
 brightnessctl
 cmake
+dart-sass
 efibootmgr
 ex-vi-compat
 fd
 ffmpeg
 fish
-fnott
 fuse2
 fzf
 git

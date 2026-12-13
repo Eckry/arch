@@ -1,0 +1,21 @@
+#!/bin/bash
+# Usage: save-package-lists <directory>
+# Writes pacman.txt and aur.txt with the packages installed on purpose.
+set -euo pipefail
+
+dir="${1:?usage: save-package-lists <directory>}"
+
+# Pacman runs hooks as root; write as the owner of the directory instead.
+if [[ $EUID -eq 0 ]]; then
+  owner="$(stat -c %U "$dir")"
+  [[ $owner == root ]] || exec runuser -u "$owner" -- "$0" "$dir"
+fi
+
+# Query everything before writing, so a failure never empties a list.
+native="$(pacman -Qqen)"
+# -tt drops AUR packages that another package already pulls in. yay marks
+# them as dependencies only after this hook has run.
+foreign="$(pacman -Qqemtt | sed '/-debug$/d')"
+
+printf '%s\n' "$native" > "$dir/pacman.txt"
+printf '%s\n' "$foreign" > "$dir/aur.txt"
