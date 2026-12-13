@@ -10,5 +10,5 @@ sudo ufw --force enable
 sudo systemctl enable --now \
   NetworkManager bluetooth ntpd ufw fstrim.timer paccache.timer
 
-# Start with the graphical session: password prompts for apps, and idle lock.
-systemctl --user enable hyprpolkitagent hypridle
+# Start with the graphical session: bar, password prompts and idle lock.
+systemctl --user enable bar hyprpolkitagent hypridle

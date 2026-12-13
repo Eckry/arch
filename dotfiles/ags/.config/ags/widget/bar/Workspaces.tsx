@@ -1,17 +1,15 @@
 import AstalHyprland from "gi://AstalHyprland"
-import { createBinding, createComputed, For } from "ags"
+import { createBinding, For } from "ags"
 import { Gtk } from "ags/gtk4"
 import { iconForClass } from "../../lib/appIcons"
 import hyprland, { focusRelativeWorkspace, focusWorkspace } from "../../lib/hyprland"
 
 function Workspace({ workspace }: { workspace: AstalHyprland.Workspace }) {
   const focused = createBinding(hyprland, "focusedWorkspace")
-  const clients = createBinding(workspace, "clients")
-  const lastClient = createBinding(workspace, "lastClient")
 
-  const windowClass = createComputed(
-    () => (clients().length ? (lastClient() ?? clients()[0]).class : "") || "",
-  )
+  // Do not read workspace.clients here: while a window closes it still points
+  // to the destroyed window, and touching it crashes the whole bar.
+  const windowClass = createBinding(workspace, "lastClient").as((client) => client?.class ?? "")
 
   return (
     <button

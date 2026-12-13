@@ -1,0 +1,45 @@
+import { Accessor } from "ags"
+import { Gtk } from "ags/gtk4"
+import Pango from "gi://Pango"
+
+interface Props {
+  icon: Accessor<string>
+  title: string
+  status: Accessor<string>
+  active: Accessor<boolean>
+  expanded: Accessor<boolean>
+  onToggle: () => void
+  onExpand: () => void
+}
+
+/** Left side turns something on or off, the arrow opens its details. */
+export default function Tile(props: Props) {
+  const { icon, title, status, active, expanded, onToggle, onExpand } = props
+
+  return (
+    <box class={active.as((on) => (on ? "tile active" : "tile"))}>
+      <button class="tile-main" hexpand onClicked={onToggle}>
+        <box spacing={10}>
+          <image iconName={icon} pixelSize={18} />
+          <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
+            <label class="tile-title" label={title} xalign={0} />
+            <label
+              class="tile-status"
+              label={status}
+              xalign={0}
+              ellipsize={Pango.EllipsizeMode.END}
+              widthChars={13}
+              maxWidthChars={13}
+            />
+          </box>
+        </box>
+      </button>
+      <button class="tile-arrow" sensitive={active} onClicked={onExpand}>
+        <image
+          iconName={expanded.as((open) => (open ? "pan-up-symbolic" : "pan-down-symbolic"))}
+          pixelSize={16}
+        />
+      </button>
+    </box>
+  )
+}

@@ -1,52 +1,43 @@
 @use "theme" as *;
 
-window.Bar popover > contents {
-  background: $background;
-  color: $text;
-  border: 2px solid $green-dark;
-  border-radius: $radius;
-  box-shadow: none;
-  margin-top: $gap;
-  padding: 12px;
-}
+window.Bar popover {
+  font-weight: normal;
 
-.menu {
-  min-width: 240px;
-
-  .title {
-    font-size: 15px;
-  }
-
-  .action {
-    background: $background-alt;
-    color: $accent;
-    border: none;
+  > contents {
+    background: $background;
+    color: $text;
+    border: 2px solid $border;
     border-radius: $radius;
     box-shadow: none;
+    margin-top: $gap;
+    padding: 12px;
+  }
+
+  // One line of a list or menu.
+  .row {
+    all: unset;
+    border-radius: 12px;
+    padding: 8px 10px;
+    transition: background 150ms;
 
     &:hover {
-      background: $green-dark;
+      background: $surface;
     }
-  }
 
-  .device {
-    padding: 6px 4px;
-
-    &.connected {
-      color: $accent;
+    &.active {
+      color: $secondary;
       font-weight: bold;
     }
-  }
 
-  switch {
-    background: $background-alt;
-
-    &:checked {
-      background: $green;
+    &.confirm {
+      background: $error;
+      color: $on-accent;
+      font-weight: bold;
     }
 
-    > slider {
-      background: $text;
+    .status {
+      color: $muted;
+      font-size: 12px;
     }
   }
 }

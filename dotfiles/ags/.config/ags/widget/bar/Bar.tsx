@@ -2,8 +2,11 @@ import app from "ags/gtk4/app"
 import { onCleanup } from "ags"
 import { Astal, Gdk } from "ags/gtk4"
 import Battery from "./Battery"
-import Bluetooth from "./Bluetooth"
 import Clock from "./Clock"
+import Media from "./Media"
+import Power from "./Power"
+import QuickSettings from "./QuickSettings"
+import Tray from "./Tray"
 import Volume from "./Volume"
 import Workspaces from "./Workspaces"
 
@@ -30,16 +33,21 @@ export default function Bar({ gdkmonitor }: Props) {
       application={app}
     >
       <centerbox class="bar">
-        <box $type="start" class="group">
-          <Workspaces />
+        <box $type="start" spacing={8}>
+          <box class="group">
+            <Workspaces />
+          </box>
+          <Media />
         </box>
         <box $type="center" class="group">
           <Clock />
         </box>
         <box $type="end" class="group">
-          <Bluetooth />
+          <Tray />
+          <QuickSettings />
           <Volume />
           <Battery />
+          <Power />
         </box>
       </centerbox>
     </window>

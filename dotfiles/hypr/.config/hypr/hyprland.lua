@@ -42,7 +42,6 @@ local notes       = "obsidian"
 hl.on("hyprland.start", function()
   hl.exec_cmd(terminal)
   hl.exec_cmd("hyprpaper")
-  hl.exec_cmd("ags run ~/.config/ags/app.ts")
 end)
 
 
@@ -95,8 +94,8 @@ hl.config({
     border_size      = 2,
 
     col              = {
-      active_border   = colors.green,
-      inactive_border = colors.background_alt,
+      active_border   = colors.active_border,
+      inactive_border = colors.inactive_border,
     },
 
     -- Set to true to enable resizing windows by clicking and dragging on borders and gaps

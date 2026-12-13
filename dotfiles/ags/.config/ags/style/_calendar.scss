@@ -7,29 +7,29 @@ window.Bar calendar {
 
   > header {
     background: transparent;
-    color: $accent;
+    color: $secondary;
     border: none;
   }
 
   button {
     background: transparent;
-    color: $accent;
+    color: $secondary;
     border: none;
     box-shadow: none;
 
     &:hover {
-      background: $green-dark;
+      background: $surface;
     }
   }
 
   > grid > label.today {
-    color: $accent;
-    box-shadow: inset 0 0 0 1px $accent;
+    color: $secondary;
+    box-shadow: inset 0 0 0 1px $secondary;
   }
 
   > grid > label:selected {
-    background: $accent;
-    color: $background;
+    background: $secondary;
+    color: $on-accent;
     border-radius: 8px;
   }
 }

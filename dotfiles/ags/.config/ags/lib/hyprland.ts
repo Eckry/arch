@@ -21,4 +21,9 @@ export function focusRelativeWorkspace(direction: 1 | -1) {
   dispatch(`hl.dsp.focus({ workspace = "e${direction > 0 ? "+1" : "-1"}" })`)
 }
 
+/** Runs a shell command as a child of Hyprland instead of the bar. */
+export function runCommand(command: string) {
+  dispatch(`hl.dsp.exec_cmd(${JSON.stringify(command)})`)
+}
+
 export default hyprland

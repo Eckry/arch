@@ -2,7 +2,7 @@
 
 window.Bar {
   background: transparent;
-  color: $accent;
+  color: $text;
   font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
   font-weight: bold;
@@ -14,17 +14,18 @@ window.Bar {
 
   .group {
     background: $background;
-    border: 2px solid $background-alt;
+    border: 2px solid $border;
     border-radius: $radius;
     padding: 3px;
   }
 
   // Everything inside a group that can be pressed or read.
   .workspace,
-  .clock > button,
-  .bluetooth > button,
   .volume,
-  .battery {
+  .battery,
+  .clock > button,
+  .quick-settings > button,
+  .power > button {
     all: unset;
     border-radius: $radius;
     padding: 2px 10px;
@@ -33,27 +34,53 @@ window.Bar {
   }
 
   .workspace:hover,
+  .volume:hover,
   .clock > button:hover,
-  .bluetooth > button:hover,
-  .volume:hover {
-    background: $green-dark;
+  .quick-settings > button:hover,
+  .power > button:hover {
+    background: $hover;
   }
 
-  .workspace.active {
-    background: $accent;
-    color: $background;
+  .workspace {
+    color: $muted;
+
+    &.active {
+      background: linear-gradient(90deg, $primary, $secondary);
+      color: $on-accent;
+    }
   }
 
-  .volume.muted {
-    color: $green;
+  .clock > button {
+    color: $secondary;
   }
 
-  .battery.charging {
-    color: $yellow;
+  .quick-settings > button {
+    color: $tertiary;
   }
 
-  .battery.low {
-    color: $red;
+  .volume {
+    color: $primary;
+
+    &.muted {
+      color: $muted;
+    }
+  }
+
+  .battery {
+    color: $secondary;
+
+    &.charging {
+      color: $warning;
+    }
+
+    &.low {
+      background: $error;
+      color: $on-accent;
+    }
+  }
+
+  .power > button {
+    color: $error;
   }
 
   .numeric {

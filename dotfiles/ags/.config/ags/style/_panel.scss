@@ -1,0 +1,103 @@
+@use "sass:color";
+@use "theme" as *;
+
+.panel {
+  min-width: 340px;
+
+  .tile {
+    background: $surface;
+    border-radius: 14px;
+
+    .tile-main,
+    .tile-arrow {
+      all: unset;
+      border-radius: 14px;
+      padding: 10px 12px;
+      transition: background 150ms;
+
+      &:hover {
+        background: $hover;
+      }
+    }
+
+    .tile-arrow {
+      padding: 10px 8px;
+
+      &:disabled {
+        opacity: 0.3;
+      }
+    }
+
+    .tile-title {
+      font-weight: bold;
+    }
+
+    .tile-status {
+      font-size: 11px;
+    }
+
+    &.active {
+      background: linear-gradient(90deg, $primary, $secondary);
+      color: $on-accent;
+
+      .tile-main:hover,
+      .tile-arrow:hover {
+        background: color.change($on-accent, $alpha: 0.15);
+      }
+    }
+  }
+
+  .password {
+    background: $surface;
+    color: $text;
+    border: 1px solid $primary;
+    border-radius: 12px;
+    margin: 4px 0;
+    padding: 6px 10px;
+  }
+
+  .level {
+    .icon-button {
+      all: unset;
+      color: $primary;
+      border-radius: 12px;
+      padding: 6px;
+
+      &:hover {
+        background: $surface;
+      }
+    }
+
+    trough,
+    highlight {
+      border: none;
+      outline: none;
+      box-shadow: none;
+    }
+
+    trough {
+      background: $surface;
+      border-radius: 8px;
+      min-height: 8px;
+    }
+
+    highlight {
+      background: linear-gradient(90deg, $primary, $secondary);
+      border-radius: 8px;
+      min-height: 8px;
+    }
+
+    slider {
+      background: $text;
+      border: none;
+      box-shadow: none;
+      min-width: 14px;
+      min-height: 14px;
+      margin: -4px;
+    }
+  }
+}
+
+.power-menu {
+  min-width: 160px;
+}
