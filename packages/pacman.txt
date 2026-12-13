@@ -30,7 +30,6 @@ hyprlauncher
 hyprpaper
 hyprpolkitagent
 imagemagick
-intel-ucode
 iw
 jq
 kitty

@@ -1,0 +1,5 @@
+egl-wayland
+libva-nvidia-driver
+mesa
+nvidia-open
+nvidia-utils
