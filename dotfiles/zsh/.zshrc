@@ -72,33 +72,18 @@ ZSH_THEME="refined"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
 	git
-	# Cloud & Infrastructure
-	docker
-	docker-compose
-	kubectl
-	helm
-	terraform
-	aws
-	gcloud
-	azure
-	ansible
-
 	# Programming Languages & Tools
 	python
 	pip
 	node
 	npm
-	yarn
 	golang
-	rust
 
 	# Productivity Boosters
 	sudo              # Press ESC twice to add sudo to previous command
 	extract           # Universal archive extractor (works with .tar, .zip, .gz, etc.)
 	z                 # Jump to frequently used directories
 	history           # Enhanced history commands
-	command-not-found # Suggests package to install for missing commands
-	vscode            # VS Code aliases and shortcuts
 
 	# Community Plugins (must be last)
 	zsh-autosuggestions
