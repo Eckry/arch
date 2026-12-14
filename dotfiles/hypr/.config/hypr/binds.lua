@@ -112,7 +112,8 @@ bind("Print", "Screenshot: area", run(BIN .. "screenshot region"))
 bind("SHIFT + Print", "Screenshot: whole screen", run(BIN .. "screenshot screen"))
 bind(MOD .. " + Print", "Screenshot: draw on it", run(BIN .. "screenshot edit"))
 bind("CTRL + Print", "Copy the text in an area", run(BIN .. "screen-text"))
-bind(MOD .. " + SHIFT + Print", "Record video: start or stop", run(BIN .. "screen-record"))
+bind(MOD .. " + SHIFT + Print", "Record an area: start or stop", run(BIN .. "screen-record region"))
+bind(MOD .. " + CTRL + Print", "Record the whole screen: start or stop", run(BIN .. "screen-record screen"))
 bind(MOD .. " + SHIFT + C", "Copy a color from the screen", run("hyprpicker --autocopy --notify"))
 
 ---- SESSION ----

@@ -1,23 +1,40 @@
 #!/bin/bash
 # Records the screen and the sound of the PC, even when it is muted. The
 # microphone is not recorded. Run it again to stop.
-# Drag to choose an area, or click to record the whole screen.
+# Usage: screen-record region|screen
 set -euo pipefail
 
 DIR="$HOME/Videos/Recordings"
+MIN_SIZE=16 # A smaller area is a click, not a drag
 
 notify() { notify-send --app-name=screen-record "$@"; }
+
+# Sets target_args for the chosen mode. Fails if the selection is cancelled.
+select_target() {
+  local target width height
+  case "${1:-}" in
+    region)
+      target="$(slurp)" || return 1
+      IFS=x read -r width height <<< "${target#* }"
+      ((width >= MIN_SIZE && height >= MIN_SIZE)) || return 1
+      target_args=(-g "$target") ;;
+    screen)
+      target="$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')"
+      target_args=(-o "$target") ;;
+    *) echo "usage: screen-record region|screen" >&2; exit 2 ;;
+  esac
+}
 
 # The running recording sees this signal, saves the file and notifies.
 pkill -INT -x wf-recorder && exit 0
 
-area="$(slurp -o)" || exit 0
+select_target "$@" || exit 0
 mkdir -p "$DIR"
 file="$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
 
-notify --expire-time=2000 "Recording" "SUPER + SHIFT + Print to stop"
+notify --expire-time=2000 "Recording" "Press the same keys to stop"
 # Most players need an even size and this pixel format.
-if wf-recorder -g "$area" -f "$file" --audio=@DEFAULT_MONITOR@ \
+if wf-recorder "${target_args[@]}" -f "$file" --audio=@DEFAULT_MONITOR@ \
   -F "crop=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" >/dev/null 2>&1; then
   wl-copy --type text/uri-list "file://$file"
   notify "Recording saved and copied" "$file"
