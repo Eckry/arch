@@ -15,12 +15,13 @@ function Device({ device }: { device: AstalBluetooth.Device }) {
 
   const status = createComputed(() => {
     if (message()) return message()
-    if (connected()) return battery() > 0 ? percent(battery()) : "Conectado"
-    return paired() ? "" : "Nuevo"
+    if (!paired()) return "Nuevo"
+    if (!connected()) return ""
+    return battery() > 0 ? percent(battery()) : "Conectado"
   })
 
   async function toggle() {
-    setMessage(device.connected ? "Desconectando…" : "Conectando…")
+    setMessage(device.paired && device.connected ? "Desconectando…" : "Conectando…")
     try {
       await toggleDevice(device)
       setMessage("")

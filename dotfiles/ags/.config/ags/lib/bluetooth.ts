@@ -1,10 +1,8 @@
 import AstalBluetooth from "gi://AstalBluetooth"
-import { execAsync } from "ags/process"
 import { logger } from "../utils/debug"
+import { pairDevice } from "./pairing"
 
 type Device = AstalBluetooth.Device
-
-const PAIR_TIMEOUT_SECONDS = 30
 
 export function setDiscovery(adapter: AstalBluetooth.Adapter | null, active: boolean) {
   if (!adapter?.powered || adapter.discovering === active) return
@@ -22,16 +20,10 @@ export function sortDevices(devices: Device[]) {
   return [...devices].sort((a, b) => rank(a) - rank(b))
 }
 
-// AstalBluetooth's pair() blocks, freezing the bar until it ends. bluetoothctl
-// also provides the agent that answers the pairing request.
 async function pair(device: Device) {
-  await execAsync([
-    "bluetoothctl",
-    "--agent=NoInputNoOutput",
-    `--timeout=${PAIR_TIMEOUT_SECONDS}`,
-    "pair",
-    device.address,
-  ])
+  // A trusted device that isn't paired reconnects and gets rejected in a loop.
+  if (device.trusted) device.trusted = false
+  await pairDevice(device.address)
   device.trusted = true // lets it reconnect by itself
 }
 
@@ -63,7 +55,8 @@ function disconnectDevice(device: Device) {
 
 /** Disconnects, or connects and pairs first if needed. */
 export async function toggleDevice(device: Device) {
-  if (device.connected) return disconnectDevice(device)
+  // Connected but not paired is an unfinished pairing, so finish it.
   if (!device.paired) await pair(device)
+  else if (device.connected) return disconnectDevice(device)
   if (!device.connected) await connectDevice(device)
 }
