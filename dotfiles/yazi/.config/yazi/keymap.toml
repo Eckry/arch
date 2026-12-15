@@ -5,5 +5,7 @@ prepend_keymap = [
   { on = ["g", "p"], run = "cd ~/Pictures", desc = "Go to ~/Pictures" },
   { on = ["g", "s"], run = "cd ~/Pictures/Screenshots", desc = "Go to the screenshots" },
   { on = ["g", "v"], run = "cd ~/Videos", desc = "Go to ~/Videos" },
+  { on = ["g", "m"], run = 'shell -- ya emit cd "/run/media/$USER"', desc = "Go to the USB drives" },
+  { on = "E", run = 'shell -- udiskie-umount --detach "$0"', desc = "Eject the hovered USB drive" },
   { on = "!", run = 'shell "$SHELL" --block', desc = "Open a shell here" },
 ]
