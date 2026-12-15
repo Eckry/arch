@@ -1,6 +1,6 @@
 #!/bin/bash
-# Changes the colors of the bar, window borders, notifications, lock screen and
-# mouse cursor.
+# Changes the colors of the bar, window borders, notifications, lock screen,
+# PDF viewer and mouse cursor.
 #
 #   theme          list the themes
 #   theme <name>   apply one, or apply it again after editing it
@@ -63,11 +63,21 @@ build_cursor() {
   rm -rf "$tmp"
 }
 
+# Every open zathura window owns a D-Bus name and can re-read its config.
+reload_zathura() {
+  local name
+  busctl --user --no-legend list 2>/dev/null | awk '$1 ~ /^org\.pwmt\.zathura\./ { print $1 }' |
+    while IFS= read -r name; do
+      busctl --user call "$name" /org/pwmt/zathura org.pwmt.zathura SourceConfig >/dev/null 2>&1 || true
+    done
+}
+
 # Each app reloads only if it is running.
 reload_apps() {
   systemctl --user try-restart bar 2>/dev/null || true
   hyprctl reload >/dev/null 2>&1 || true
   hyprctl setcursor "${CURSOR#theme_}" "${HYPRCURSOR_SIZE:-20}" >/dev/null 2>&1 || true
+  reload_zathura
 }
 
 apply_theme() {
