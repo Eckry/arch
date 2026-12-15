@@ -47,29 +47,6 @@
     }
   }
 
-  .profiles {
-    background: $surface;
-    border-radius: 14px;
-    padding: 4px;
-
-    .profile {
-      all: unset;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 12px;
-      transition: background 150ms;
-
-      &:hover {
-        background: $hover;
-      }
-
-      &.active {
-        background: linear-gradient(90deg, $primary, $secondary);
-        color: $on-accent;
-      }
-    }
-  }
-
   .password {
     background: $surface;
     color: $text;

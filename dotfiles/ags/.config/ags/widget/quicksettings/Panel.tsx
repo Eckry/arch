@@ -8,7 +8,6 @@ import brightness from "../../lib/brightness"
 import LevelSlider from "../shared/LevelSlider"
 import Tile from "../shared/Tile"
 import BluetoothList from "./BluetoothList"
-import PowerProfiles from "./PowerProfiles"
 import WifiList from "./WifiList"
 
 export type Page = "none" | "wifi" | "bluetooth"
@@ -114,8 +113,6 @@ export default function Panel({ page, onPage }: Props) {
       <box visible={shown("bluetooth")}>
         <BluetoothList shown={shown("bluetooth")} />
       </box>
-
-      <PowerProfiles />
 
       <AudioSlider endpoint={defaultSpeaker} tooltip="Silenciar" />
       <AudioSlider endpoint={defaultMicrophone} tooltip="Silenciar micrófono" />

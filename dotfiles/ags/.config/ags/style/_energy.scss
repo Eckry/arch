@@ -1,0 +1,89 @@
+@use "theme" as *;
+
+.energy {
+  min-width: 280px;
+
+  .battery-status {
+    background: $surface;
+    border-radius: 14px;
+    padding: 12px 14px;
+
+    image {
+      color: $secondary;
+    }
+
+    .battery-percent {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .battery-time {
+      color: $muted;
+      font-size: 12px;
+    }
+
+    levelbar trough {
+      background: $background;
+      border: none;
+      border-radius: 6px;
+      min-height: 6px;
+      padding: 0;
+    }
+
+    levelbar block {
+      border: none;
+      border-radius: 6px;
+      min-height: 6px;
+
+      &.filled {
+        background: linear-gradient(90deg, $primary, $secondary);
+      }
+
+      &.empty {
+        background: transparent;
+      }
+    }
+
+    levelbar.charging block.filled {
+      background: $warning;
+    }
+  }
+
+  // Small title above a group of options.
+  .section {
+    color: $muted;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 0 4px 4px;
+  }
+
+  .profile {
+    all: unset;
+    border-radius: 14px;
+    padding: 10px 12px;
+    transition: background 150ms;
+
+    &:hover {
+      background: $surface;
+    }
+
+    .profile-title {
+      font-weight: bold;
+    }
+
+    .profile-description {
+      color: $muted;
+      font-size: 11px;
+    }
+
+    &.active {
+      background: linear-gradient(90deg, $primary, $secondary);
+      color: $on-accent;
+
+      .profile-description {
+        color: $on-accent;
+        opacity: 0.8;
+      }
+    }
+  }
+}
