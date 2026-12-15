@@ -3,6 +3,7 @@ import AstalNetwork from "gi://AstalNetwork"
 import Wp from "gi://AstalWp"
 import { Accessor, createBinding, createComputed, With } from "ags"
 import { Gtk } from "ags/gtk4"
+import { anyConnected } from "../../lib/bluetoothDevices"
 import brightness from "../../lib/brightness"
 import LevelSlider from "../shared/LevelSlider"
 import Tile from "../shared/Tile"
@@ -21,7 +22,14 @@ interface TileProps {
   onExpand: () => void
 }
 
-function WifiTile({ wifi, expanded, onExpand }: TileProps & { wifi: AstalNetwork.Wifi }) {
+/** Turning something off also closes its list, which would show nothing. */
+function toggle(turnOn: boolean, set: (on: boolean) => void, { expanded, onExpand }: TileProps) {
+  set(turnOn)
+  if (!turnOn && expanded.peek()) onExpand()
+}
+
+function WifiTile(props: TileProps & { wifi: AstalNetwork.Wifi }) {
+  const { wifi, expanded, onExpand } = props
   const enabled = createBinding(wifi, "enabled")
   const ssid = createBinding(wifi, "ssid")
 
@@ -32,7 +40,7 @@ function WifiTile({ wifi, expanded, onExpand }: TileProps & { wifi: AstalNetwork
       status={createComputed(() => (enabled() ? ssid() || "Sin conexión" : "Apagado"))}
       active={enabled}
       expanded={expanded}
-      onToggle={() => (wifi.enabled = !wifi.enabled)}
+      onToggle={() => toggle(!wifi.enabled, (on) => (wifi.enabled = on), props)}
       onExpand={onExpand}
     />
   )
@@ -41,18 +49,17 @@ function WifiTile({ wifi, expanded, onExpand }: TileProps & { wifi: AstalNetwork
 function BluetoothTile(props: TileProps & { adapter: AstalBluetooth.Adapter }) {
   const { adapter, expanded, onExpand } = props
   const powered = createBinding(adapter, "powered")
-  const connected = createBinding(AstalBluetooth.get_default(), "isConnected")
 
   return (
     <Tile
       title="Bluetooth"
       icon={powered.as((on) => (on ? "bluetooth-active-symbolic" : "bluetooth-disabled-symbolic"))}
       status={createComputed(() =>
-        powered() ? (connected() ? "Conectado" : "Encendido") : "Apagado",
+        powered() ? (anyConnected() ? "Conectado" : "Encendido") : "Apagado",
       )}
       active={powered}
       expanded={expanded}
-      onToggle={() => (adapter.powered = !adapter.powered)}
+      onToggle={() => toggle(!adapter.powered, (on) => (adapter.powered = on), props)}
       onExpand={onExpand}
     />
   )
@@ -76,8 +83,9 @@ export default function Panel({ page, onPage }: Props) {
   const adapter = createBinding(bluetooth, "adapter")
   const { defaultSpeaker, defaultMicrophone } = Wp.get_default().audio
 
+  const shown = (name: Page) => page.as((current) => current === name)
   const tile = (name: Page): TileProps => ({
-    expanded: page.as((current) => current === name),
+    expanded: shown(name),
     onExpand: () => onPage(page.peek() === name ? "none" : name),
   })
 
@@ -97,11 +105,13 @@ export default function Panel({ page, onPage }: Props) {
         </box>
       </box>
 
-      <box visible={page.as((current) => current === "wifi")}>
-        <With value={wifi}>{(device) => device && <WifiList wifi={device} />}</With>
+      <box visible={shown("wifi")}>
+        <With value={wifi}>
+          {(device) => device && <WifiList wifi={device} shown={shown("wifi")} />}
+        </With>
       </box>
-      <box visible={page.as((current) => current === "bluetooth")}>
-        <BluetoothList bluetooth={bluetooth} />
+      <box visible={shown("bluetooth")}>
+        <BluetoothList shown={shown("bluetooth")} />
       </box>
 
       <AudioSlider endpoint={defaultSpeaker} tooltip="Silenciar" />

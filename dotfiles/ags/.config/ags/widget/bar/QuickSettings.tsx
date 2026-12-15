@@ -2,7 +2,6 @@ import AstalBluetooth from "gi://AstalBluetooth"
 import AstalNetwork from "gi://AstalNetwork"
 import { createBinding, createState, With } from "ags"
 import { Astal, Gtk } from "ags/gtk4"
-import { setDiscovery } from "../../lib/bluetooth"
 import { pauseOsd } from "../../lib/osd"
 import Panel, { Page } from "../quicksettings/Panel"
 
@@ -36,13 +35,6 @@ function BluetoothIcon() {
 export default function QuickSettings() {
   const [page, setPage] = createState<Page>("none")
 
-  // Scanning uses battery, so it only runs while its list is on screen.
-  function openPage(next: Page) {
-    setPage(next)
-    setDiscovery(AstalBluetooth.get_default().adapter, next === "bluetooth")
-    if (next === "wifi") AstalNetwork.get_default().wifi?.scan()
-  }
-
   // The bar only accepts the keyboard while the panel is open, for passwords.
   function setKeyboard(popover: Gtk.Popover, enabled: boolean) {
     const window = popover.get_root() as Astal.Window | null
@@ -64,10 +56,10 @@ export default function QuickSettings() {
         onClosed={(self) => {
           setKeyboard(self, false)
           pauseOsd(false)
-          openPage("none")
+          setPage("none")
         }}
       >
-        <Panel page={page} onPage={openPage} />
+        <Panel page={page} onPage={setPage} />
       </popover>
     </menubutton>
   )

@@ -40,4 +40,11 @@ window.Bar popover {
       font-size: 12px;
     }
   }
+
+  // Shown in place of an empty list.
+  .empty {
+    color: $muted;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
 }

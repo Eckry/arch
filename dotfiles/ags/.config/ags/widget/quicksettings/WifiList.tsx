@@ -1,52 +1,30 @@
 import AstalNetwork from "gi://AstalNetwork"
 import Pango from "gi://Pango"
-import { Accessor, createBinding, createComputed, createState, For } from "ags"
+import { Accessor, For, onCleanup } from "ags"
 import { Gtk } from "ags/gtk4"
-import { connect, isEnterprise, PasswordError, strongestPerNetwork } from "../../lib/wifi"
-import { logger } from "../../utils/debug"
+import { WifiNetworks } from "../../lib/wifiNetworks"
 
-interface NetworkProps {
-  ap: AstalNetwork.AccessPoint
-  active: Accessor<boolean>
-  onConnect: (password?: string) => Promise<void>
-  onDisconnect: () => void
-}
-
-function Network({ ap, active, onConnect, onDisconnect }: NetworkProps) {
-  const [asking, setAsking] = createState(false)
-  const [message, setMessage] = createState("")
+function Network({ ssid, networks }: { ssid: string; networks: WifiNetworks }) {
+  const network = networks.networks.as((all) => all.get(ssid))
+  const active = network.as((info) => info?.active ?? false)
+  const asking = network.as((info) => info?.asking ?? false)
+  const status = network.as((info) => info?.status ?? "")
   let entry: Gtk.PasswordEntry
 
-  async function attempt(password?: string) {
-    if (isEnterprise(ap)) return setMessage("Red empresarial: usa nmtui")
-    setMessage("Conectando…")
-    try {
-      await onConnect(password)
-      setAsking(false)
-      setMessage("")
-    } catch (error) {
-      setMessage((error as Error).message)
-      if (error instanceof PasswordError) {
-        setAsking(true)
-        entry.grab_focus()
-      } else {
-        logger.error("wifi:", error)
-      }
-    }
-  }
+  onCleanup(asking.subscribe(() => asking.peek() && entry.grab_focus()))
 
   return (
     <box orientation={Gtk.Orientation.VERTICAL}>
       <button
         class={active.as((on) => (on ? "row active" : "row"))}
-        onClicked={() => (active.peek() ? onDisconnect() : attempt())}
+        onClicked={() => (active.peek() ? networks.disconnect() : networks.connect(ssid))}
       >
         <box spacing={10}>
-          <image iconName={createBinding(ap, "iconName")} pixelSize={16} />
-          <label hexpand xalign={0} label={ap.ssid ?? ""} ellipsize={Pango.EllipsizeMode.END} />
-          <label class="status" visible={message.as(Boolean)} label={message} />
+          <image iconName={network.as((info) => info?.icon ?? "")} pixelSize={16} />
+          <label hexpand xalign={0} label={ssid} ellipsize={Pango.EllipsizeMode.END} />
+          <label class="status" visible={status.as(Boolean)} label={status} />
           <image
-            visible={ap.requiresPassword}
+            visible={network.as((info) => info?.secured ?? false)}
             iconName="network-wireless-encrypted-symbolic"
             pixelSize={14}
           />
@@ -59,7 +37,7 @@ function Network({ ap, active, onConnect, onDisconnect }: NetworkProps) {
         showPeekIcon
         placeholderText="Contraseña"
         onActivate={(self) => {
-          attempt(self.text)
+          networks.connect(ssid, self.text)
           self.text = ""
         }}
       />
@@ -67,28 +45,31 @@ function Network({ ap, active, onConnect, onDisconnect }: NetworkProps) {
   )
 }
 
-export default function WifiList({ wifi }: { wifi: AstalNetwork.Wifi }) {
-  const activeName = createBinding(wifi, "activeAccessPoint").as((ap) => ap?.ssid ?? null)
-  const accessPoints = createBinding(wifi, "accessPoints")
+interface Props {
+  wifi: AstalNetwork.Wifi
+  shown: Accessor<boolean>
+}
 
-  const networks = createComputed(() => {
-    const isActive = (ap: AstalNetwork.AccessPoint) => Number(ap.ssid === activeName())
-    return strongestPerNetwork(accessPoints()).sort((a, b) => isActive(b) - isActive(a))
-  })
+export default function WifiList({ wifi, shown }: Props) {
+  const networks = new WifiNetworks(wifi.device)
+  networks.setVisible(shown.peek())
+  onCleanup(shown.subscribe(() => networks.setVisible(shown.peek())))
+  onCleanup(() => networks.dispose())
 
   return (
     <scrolledwindow class="list" heightRequest={220} hscrollbarPolicy={Gtk.PolicyType.NEVER}>
       <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
-        <For each={networks} id={(ap) => ap.ssid}>
-          {(ap: AstalNetwork.AccessPoint) => (
-            <Network
-              ap={ap}
-              active={activeName.as((name) => name === ap.ssid)}
-              onConnect={(password) => connect(wifi, ap.ssid!, password)}
-              onDisconnect={() => wifi.deactivate_connection(null)}
-            />
-          )}
-        </For>
+        <label
+          class="empty"
+          visible={networks.order.as((all) => all.length === 0)}
+          label="Buscando redes…"
+        />
+        {/* For adds its rows at the end of its parent, so it gets its own box. */}
+        <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
+          <For each={networks.order}>
+            {(ssid: string) => <Network ssid={ssid} networks={networks} />}
+          </For>
+        </box>
       </box>
     </scrolledwindow>
   )

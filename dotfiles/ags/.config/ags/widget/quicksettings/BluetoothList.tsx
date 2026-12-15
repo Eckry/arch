@@ -1,69 +1,62 @@
-import AstalBluetooth from "gi://AstalBluetooth"
 import Pango from "gi://Pango"
-import { createBinding, createComputed, createState, For } from "ags"
+import { Accessor, For, onCleanup } from "ags"
 import { Gtk } from "ags/gtk4"
-import { sortDevices, toggleDevice } from "../../lib/bluetooth"
-import { logger } from "../../utils/debug"
+import { DeviceInfo, devices, order, setListVisible, toggle } from "../../lib/bluetoothDevices"
 import { percent } from "../../utils/format"
 
-function Device({ device }: { device: AstalBluetooth.Device }) {
-  const name = createBinding(device, "name")
-  const connected = createBinding(device, "connected")
-  const paired = createBinding(device, "paired")
-  const battery = createBinding(device, "batteryPercentage")
-  const [message, setMessage] = createState("")
+function statusOf(device?: DeviceInfo) {
+  if (!device) return ""
+  if (device.status) return device.status
+  if (!device.paired) return "Nuevo"
+  if (!device.connected) return ""
+  return device.battery > 0 ? percent(device.battery) : "Conectado"
+}
 
-  const status = createComputed(() => {
-    if (message()) return message()
-    if (!paired()) return "Nuevo"
-    if (!connected()) return ""
-    return battery() > 0 ? percent(battery()) : "Conectado"
-  })
-
-  async function toggle() {
-    setMessage(device.paired && device.connected ? "Desconectando…" : "Conectando…")
-    try {
-      await toggleDevice(device)
-      setMessage("")
-    } catch (error) {
-      logger.error("bluetooth:", error)
-      setMessage("Falló")
-    }
-  }
+function Device({ address }: { address: string }) {
+  const device = devices.as((all) => all.get(address))
+  const connected = device.as((info) => Boolean(info?.paired && info.connected))
 
   return (
     <button
-      // The name can arrive some time after the device is found.
-      visible={name.as(Boolean)}
       class={connected.as((on) => (on ? "row active" : "row"))}
-      onClicked={toggle}
+      onClicked={() => toggle(address)}
     >
       <box spacing={10}>
         <image
-          iconName={createBinding(device, "icon").as((icon) =>
-            icon ? `${icon}-symbolic` : "bluetooth-symbolic",
+          iconName={device.as((info) =>
+            info?.icon ? `${info.icon}-symbolic` : "bluetooth-symbolic",
           )}
           pixelSize={16}
         />
         <label
           hexpand
           xalign={0}
-          label={name.as((text) => text ?? "")}
+          label={device.as((info) => info?.name ?? "")}
           ellipsize={Pango.EllipsizeMode.END}
         />
-        <label class="status" label={status} />
+        <label class="status" label={device.as(statusOf)} />
       </box>
     </button>
   )
 }
 
-export default function BluetoothList({ bluetooth }: { bluetooth: AstalBluetooth.Bluetooth }) {
+export default function BluetoothList({ shown }: { shown: Accessor<boolean> }) {
+  setListVisible(shown.peek())
+  onCleanup(shown.subscribe(() => setListVisible(shown.peek())))
+  onCleanup(() => setListVisible(false))
+
   return (
     <scrolledwindow class="list" heightRequest={220} hscrollbarPolicy={Gtk.PolicyType.NEVER}>
       <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
-        <For each={createBinding(bluetooth, "devices").as(sortDevices)}>
-          {(device: AstalBluetooth.Device) => <Device device={device} />}
-        </For>
+        <label
+          class="empty"
+          visible={order.as((all) => all.length === 0)}
+          label="Buscando dispositivos…"
+        />
+        {/* For adds its rows at the end of its parent, so it gets its own box. */}
+        <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
+          <For each={order}>{(address: string) => <Device address={address} />}</For>
+        </box>
       </box>
     </scrolledwindow>
   )

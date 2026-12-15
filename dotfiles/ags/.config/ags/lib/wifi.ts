@@ -1,38 +1,97 @@
-import AstalNetwork from "gi://AstalNetwork"
 import GLib from "gi://GLib"
 import NM from "gi://NM"
+
+// NetworkManager's own objects are used, not AstalNetwork's access points:
+// after a scan Astal can hand out access points that NetworkManager already
+// freed, and reading one crashes the bar.
+
+type Device = NM.DeviceWifi
+type AccessPoint = NM.AccessPoint
 
 const TIMEOUT_SECONDS = 40
 // NM.80211ApSecurityFlags.KEY_MGMT_802_1X, whose name is not valid in TypeScript
 const KEY_MGMT_802_1X = 0x200
+const PRIVACY = 0x1 // NM.80211ApFlags.PRIVACY
 
 /** The network needs a password, or the one given is wrong. */
 export class PasswordError extends Error {}
 
+/** The network name, or "" for a hidden one. */
+export function ssidOf(ap: AccessPoint) {
+  const bytes = ap.get_ssid()?.toArray()
+  return bytes?.length ? NM.utils_ssid_to_utf8(bytes) : ""
+}
+
 /** One access point per network name, the strongest, sorted by signal. */
-export function strongestPerNetwork(accessPoints: AstalNetwork.AccessPoint[]) {
-  const networks = new Map<string, AstalNetwork.AccessPoint>()
-  for (const ap of accessPoints) {
-    if (!ap.ssid) continue
-    const best = networks.get(ap.ssid)
-    if (!best || ap.strength > best.strength) networks.set(ap.ssid, ap)
+export function strongestPerNetwork(device: Device) {
+  const networks = new Map<string, AccessPoint>()
+  for (const ap of device.get_access_points()) {
+    const ssid = ssidOf(ap)
+    if (!ssid) continue
+    const best = networks.get(ssid)
+    if (!best || ap.get_strength() > best.get_strength()) networks.set(ssid, ap)
   }
-  return [...networks.values()].sort((a, b) => b.strength - a.strength)
+  return networks
 }
 
-export function isKnown(ap: AstalNetwork.AccessPoint) {
-  return ap.get_connections().length > 0
+export function signalIcon(strength: number) {
+  const levels: [number, string][] = [[80, "excellent"], [55, "good"], [30, "ok"], [5, "weak"]]
+  const level = levels.find(([minimum]) => strength >= minimum)?.[1] ?? "none"
+  return `network-wireless-signal-${level}-symbolic`
 }
 
-export function isEnterprise(ap: AstalNetwork.AccessPoint) {
-  return ((ap.rsnFlags | ap.wpaFlags) & KEY_MGMT_802_1X) !== 0
+export function requiresPassword(ap: AccessPoint) {
+  return (ap.get_flags() & PRIVACY) !== 0 || ap.get_wpa_flags() !== 0 || ap.get_rsn_flags() !== 0
 }
 
-function activateKnown(wifi: AstalNetwork.Wifi, ap: AstalNetwork.AccessPoint) {
-  const { client } = wifi.device
+export function isEnterprise(ap: AccessPoint) {
+  return ((ap.get_rsn_flags() | ap.get_wpa_flags()) & KEY_MGMT_802_1X) !== 0
+}
+
+/** Saved profiles that can connect this device to this access point. */
+export function savedProfiles(device: Device, ap: AccessPoint) {
+  // Not filter_connections(): GJS frees the list it returns while it is in use.
+  return device.client
+    .get_connections()
+    .filter((profile) => device.connection_valid(profile) && ap.connection_valid(profile))
+}
+
+/** Name of the network the device is connected to, if it finished connecting. */
+export function activeNetwork(device: Device) {
+  if (device.get_state() !== NM.DeviceState.ACTIVATED) return null
+  const ap = device.get_active_access_point()
+  return ap ? ssidOf(ap) : null
+}
+
+export function scan(device: Device) {
+  device.request_scan_async(null, (_, result) => {
+    try {
+      device.request_scan_finish(result)
+    } catch {
+      // NetworkManager refuses scans too close together; it scans by itself too.
+    }
+  })
+}
+
+export function disconnect(device: Device) {
+  const active = device.get_active_connection()
+  if (!active) return Promise.resolve()
+  return new Promise<void>((resolve, reject) => {
+    device.client.deactivate_connection_async(active, null, (_, result) => {
+      try {
+        device.client.deactivate_connection_finish(result)
+        resolve()
+      } catch (error) {
+        reject(error)
+      }
+    })
+  })
+}
+
+function activateKnown(device: Device, ap: AccessPoint, profile: NM.Connection) {
+  const { client } = device
   return new Promise<NM.ActiveConnection>((resolve, reject) => {
-    const [profile] = ap.get_connections()
-    client.activate_connection_async(profile, wifi.device, ap.get_path(), null, (_, result) => {
+    client.activate_connection_async(profile, device, ap.get_path(), null, (_, result) => {
       try {
         resolve(client.activate_connection_finish(result)!)
       } catch (error) {
@@ -42,27 +101,21 @@ function activateKnown(wifi: AstalNetwork.Wifi, ap: AstalNetwork.AccessPoint) {
   })
 }
 
-// AstalNetwork's activate() always adds password security, which breaks open
-// networks. NetworkManager fills in what is missing from a partial profile.
-function activateNew(wifi: AstalNetwork.Wifi, ap: AstalNetwork.AccessPoint, password?: string) {
-  const { client } = wifi.device
+// A partial profile: NetworkManager fills in what is missing, so open networks
+// get no password security.
+function activateNew(device: Device, ap: AccessPoint, password?: string) {
+  const { client } = device
   const profile = NM.SimpleConnection.new()
   if (password) profile.add_setting(new NM.SettingWirelessSecurity({ psk: password }))
 
   return new Promise<NM.ActiveConnection>((resolve, reject) => {
-    client.add_and_activate_connection_async(
-      profile,
-      wifi.device,
-      ap.get_path(),
-      null,
-      (_, result) => {
-        try {
-          resolve(client.add_and_activate_connection_finish(result)!)
-        } catch (error) {
-          reject(error)
-        }
-      },
-    )
+    client.add_and_activate_connection_async(profile, device, ap.get_path(), null, (_, result) => {
+      try {
+        resolve(client.add_and_activate_connection_finish(result)!)
+      } catch (error) {
+        reject(error)
+      }
+    })
   })
 }
 
@@ -92,31 +145,32 @@ function waitUntilActive(connection: NM.ActiveConnection) {
   })
 }
 
-function forget(ap: AstalNetwork.AccessPoint) {
-  for (const profile of ap.get_connections()) profile.delete_async(null, null)
+function forget(profiles: NM.RemoteConnection[]) {
+  for (const profile of profiles) profile.delete_async(null, null)
 }
 
 /**
  * Connects to a network, using the saved profile when there is one.
  * A new network that fails is forgotten, so a wrong password is never saved.
  */
-export async function connect(
-  wifi: AstalNetwork.Wifi,
-  ssid: string,
-  password?: string,
-) {
+export async function connect(device: Device, ssid: string, password?: string) {
   // Looked up now: access points come and go while the list is open.
-  const ap = strongestPerNetwork(wifi.accessPoints).find((network) => network.ssid === ssid)
+  const ap = strongestPerNetwork(device).get(ssid)
   if (!ap) throw new Error("Red no disponible")
 
-  const known = isKnown(ap)
-  if (!known && ap.requiresPassword && !password) throw new PasswordError()
+  const [profile] = savedProfiles(device, ap)
+  const secured = requiresPassword(ap)
+  if (!profile && secured && !password) throw new PasswordError()
 
-  const connection = await (known ? activateKnown(wifi, ap) : activateNew(wifi, ap, password))
+  const connection = await (profile
+    ? activateKnown(device, ap, profile)
+    : activateNew(device, ap, password))
   if (await waitUntilActive(connection)) return
 
-  if (known) throw new Error("No se pudo conectar")
-  forget(ap)
-  if (ap.requiresPassword) throw new PasswordError("Contraseña incorrecta")
+  if (profile) throw new Error("No se pudo conectar")
+  // Profiles made by this attempt, read again: the access point may be gone.
+  const current = strongestPerNetwork(device).get(ssid)
+  if (current) forget(savedProfiles(device, current))
+  if (secured) throw new PasswordError("Contraseña incorrecta")
   throw new Error("No se pudo conectar")
 }

@@ -14,12 +14,6 @@ export function setDiscovery(adapter: AstalBluetooth.Adapter | null, active: boo
   }
 }
 
-/** Connected first, then paired, then the rest. */
-export function sortDevices(devices: Device[]) {
-  const rank = (device: Device) => (device.connected ? 0 : device.paired ? 1 : 2)
-  return [...devices].sort((a, b) => rank(a) - rank(b))
-}
-
 async function pair(device: Device) {
   // A trusted device that isn't paired reconnects and gets rejected in a loop.
   if (device.trusted) device.trusted = false
@@ -34,7 +28,9 @@ function connectDevice(device: Device) {
         device.connect_device_finish(result)
         resolve()
       } catch (error) {
-        reject(error)
+        // After pairing, many devices connect by themselves first.
+        if (device.connected) resolve()
+        else reject(error)
       }
     })
   })
