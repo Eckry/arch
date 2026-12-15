@@ -1,0 +1,18 @@
+# Zathura, the PDF viewer: vim keys by default (see `man zathura`).
+# Colors come from the theme command (the colors file), never set them here.
+include colors
+
+set font "JetBrainsMono Nerd Font Mono 10"
+set window-title-basename true
+set statusbar-home-tilde true
+
+# Selected text goes to the clipboard (Ctrl+v), not only to the middle click.
+set selection-clipboard clipboard
+set incremental-search true
+# Search results and links land in the middle of the screen.
+set vertical-center true
+# Dark mode (Ctrl+r or i) keeps the hue of images and colored text.
+set recolor-keephue true
+
+map            i recolor
+map [fullscreen] i recolor
