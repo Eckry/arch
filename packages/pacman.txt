@@ -20,6 +20,7 @@ git
 github-cli
 gjs
 glib2-devel
+gnome-keyring
 go
 gobject-introspection
 greetd
@@ -67,6 +68,7 @@ pkgconf
 playerctl
 plymouth
 poppler
+power-profiles-daemon
 python-pillow
 qt5-wayland
 qt6-wayland
@@ -85,6 +87,8 @@ tree
 tree-sitter-cli
 ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols
+udiskie
+udisks2
 ufw
 upower
 usbutils
@@ -98,4 +102,5 @@ xorg-xcursorgen
 yazi
 zathura-pdf-mupdf
 zoxide
+zram-generator
 zsh
