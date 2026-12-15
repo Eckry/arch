@@ -1,6 +1,7 @@
 #!/bin/bash
 # Graphical login screen: greetd starts a small Hyprland, which shows the dots
-# for the password of the user that runs this (system/greetd/greeter).
+# for the password of the user that runs this (system/greetd/greeter). Its PAM
+# file also unlocks gnome-keyring with that password.
 # Run it again after changing the theme. It is used from the next reboot.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -20,6 +21,7 @@ sed "s|@USER@|$USER|; s|@BACKGROUND@|$background|" "$SOURCE/hyprland.lua" |
   sudo install -Dm644 /dev/stdin "$TARGET/hyprland.lua"
 sudo install -Dm644 -t "$TARGET" "$SOURCE/config.toml" "$THEME_SYSTEM_DIR/greeter.css"
 sudo install -Dm644 -t "$TARGET/greeter" "$SOURCE"/greeter/*.js
+sudo install -Dm644 "$SOURCE/pam" /etc/pam.d/greetd
 
 # The login screen cannot read the home directory, so it needs copies.
 sudo mkdir -p "$TARGET/share/icons"
