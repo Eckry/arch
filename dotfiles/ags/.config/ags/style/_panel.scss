@@ -1,9 +1,9 @@
-@use "sass:color";
 @use "theme" as *;
 
 .panel {
   min-width: 340px;
 
+  // Flat tile: the accent lives only in the icon badge and the status.
   .tile {
     background: $surface;
     border-radius: 14px;
@@ -12,7 +12,7 @@
     .tile-arrow {
       all: unset;
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       transition: background 150ms;
 
       &:hover {
@@ -21,11 +21,23 @@
     }
 
     .tile-arrow {
-      padding: 10px 8px;
+      color: $muted;
+      padding: 8px;
 
       &:disabled {
         opacity: 0.3;
       }
+    }
+
+    .tile-icon {
+      background: $background;
+      color: $muted;
+      border-radius: 99px;
+      min-width: 34px;
+      min-height: 34px;
+      transition:
+        background 150ms,
+        color 150ms;
     }
 
     .tile-title {
@@ -33,16 +45,18 @@
     }
 
     .tile-status {
+      color: $muted;
       font-size: 11px;
     }
 
     &.active {
-      background: linear-gradient(90deg, $primary, $secondary);
-      color: $on-accent;
+      .tile-icon {
+        background: $primary;
+        color: $on-accent;
+      }
 
-      .tile-main:hover,
-      .tile-arrow:hover {
-        background: color.change($on-accent, $alpha: 0.15);
+      .tile-status {
+        color: $primary;
       }
     }
   }

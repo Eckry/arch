@@ -20,7 +20,7 @@ export default function Tile(props: Props) {
     <box class={active.as((on) => (on ? "tile active" : "tile"))}>
       <button class="tile-main" hexpand onClicked={onToggle}>
         <box spacing={10}>
-          <image iconName={icon} pixelSize={18} />
+          <image class="tile-icon" iconName={icon} pixelSize={18} valign={Gtk.Align.CENTER} />
           <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
             <label class="tile-title" label={title} xalign={0} />
             <label
