@@ -36,7 +36,7 @@
       min-height: 6px;
 
       &.filled {
-        background: linear-gradient(90deg, $primary, $secondary);
+        background: $primary;
       }
 
       &.empty {
@@ -76,14 +76,10 @@
       font-size: 11px;
     }
 
+    // The icon, title and check take the accent; the description stays muted.
     &.active {
-      background: linear-gradient(90deg, $primary, $secondary);
-      color: $on-accent;
-
-      .profile-description {
-        color: $on-accent;
-        opacity: 0.8;
-      }
+      background: $surface;
+      color: $primary;
     }
   }
 }

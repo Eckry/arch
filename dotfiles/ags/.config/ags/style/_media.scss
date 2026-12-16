@@ -46,7 +46,7 @@ window.Bar {
     }
 
     &.main {
-      background: linear-gradient(90deg, $primary, $secondary);
+      background: $primary;
       color: $on-accent;
     }
   }
