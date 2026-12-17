@@ -1,6 +1,5 @@
--- You can (and should!!) split this configuration into multiple files
--- Create your files separately and then require them like this:
--- require("myColors")
+-- Hyprland configuration. Docs: https://wiki.hypr.land
+-- Keybinds, gestures and window rules live in their own modules (end of file).
 
 local colors = require("colors")
 local host = require("host")
@@ -11,7 +10,6 @@ local gpu = require("gpu")
 ---- MONITORS ----
 ------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- Per-PC values live in hosts/<hostname>.lua
 for _, monitor in ipairs(host.monitors) do
   hl.monitor(monitor)
@@ -22,11 +20,8 @@ end
 ---- AUTOSTART ----
 -------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Autostart/
-
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
+-- The bar, idle lock and other daemons are systemd user services
+-- (install/60-services.sh), not started here.
 hl.on("hyprland.start", function()
   hl.exec_cmd("kitty")
   hl.exec_cmd("hyprpaper")
@@ -37,8 +32,6 @@ end)
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-
 hl.env("HYPRCURSOR_SIZE", "20")
 hl.env("HYPRCURSOR_THEME", "BlackCrosshair-Hypr")
 
@@ -48,29 +41,9 @@ end
 
 
 -----------------------
------ PERMISSIONS -----
------------------------
-
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Permissions/
--- Please note permission changes here require a Hyprland restart and are not applied on-the-fly
--- for security reasons
-
--- hl.config({
---   ecosystem = {
---     enforce_permissions = true,
---   },
--- })
-
--- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
--- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
--- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
-
-
------------------------
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
   cursor = {
     enable_hyprcursor = true,
@@ -86,10 +59,9 @@ hl.config({
       inactive_border = colors.inactive_border,
     },
 
-    -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
+    -- Resize windows by dragging their borders and gaps
     resize_on_border = true,
 
-    -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
     allow_tearing    = false,
 
     layout           = "dwindle",
@@ -104,15 +76,11 @@ hl.config({
     rounding         = 20,
     rounding_power   = 2,
 
-    -- Change transparency of focused and unfocused windows
     active_opacity   = 1.0,
     inactive_opacity = 1.0,
 
     shadow           = {
-      enabled      = false,
-      range        = 4,
-      render_power = 3,
-      color        = 0xee1a1a1a,
+      enabled = false,
     },
 
     blur             = {
@@ -136,14 +104,12 @@ hl.config({
   },
 })
 
--- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
+-- Hyprland's default curves and animations
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
-
--- Default springs
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
@@ -164,26 +130,13 @@ hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "al
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
   dwindle = {
-    preserve_split = true, -- You probably want this
+    -- A window keeps its split direction when the layout changes
+    preserve_split = true,
   },
 })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
-hl.config({
-  master = {
-    new_status = "master",
-  },
-})
-
--- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
-hl.config({
-  scrolling = {
-    fullscreen_on_one_column = true,
-  },
-})
 
 ----------------
 ----  MISC  ----
@@ -205,35 +158,20 @@ hl.config({
 
 hl.config({
   input = {
-    kb_layout  = "latam", -- latam
-    kb_variant = "",
-    kb_model   = "",
-    kb_options = "",
-    kb_rules   = "",
-
+    kb_layout = "latam",
 
     follow_mouse = 1,
-
-    sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+    sensitivity = 0, -- -1.0 to 1.0, 0 means no change
 
     touchpad = {
-      -- 2026/08/30
       natural_scroll = true,
     },
 
-    -- 2026/08/30
     numlock_by_default = true,
     repeat_rate = 50,
     repeat_delay = 200,
     natural_scroll = false,
   },
-})
-
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-  name        = "epic-mouse-v1",
-  sensitivity = -0.5,
 })
 
 
