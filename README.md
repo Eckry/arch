@@ -53,7 +53,8 @@ git -C ~/repos/arch remote set-url origin git@github.com:Eckry/arch.git
 
 ## Settings for one PC
 
-- **Drivers** are detected: Intel, AMD and NVIDIA (`install/detect-hardware.sh`).
+- **Drivers and firmware** are detected: Intel, AMD and NVIDIA graphics, CPU
+  microcode and laptop audio firmware (`install/detect-hardware.sh`).
 - **Monitors** use their preferred resolution and an automatic scale. To change
   that, copy `dotfiles/hypr/.config/hypr/hosts/ericktlap.lua` to
   `hosts/<hostname>.lua`.
@@ -76,6 +77,10 @@ and apply it. To add another app, add a template in
 `SUPER + I` lists them all. They are defined in
 `dotfiles/hypr/.config/hypr/binds.lua`.
 
+Every menu of the bar also opens from the keyboard: `SUPER + W` for Wi-Fi,
+Bluetooth and sound, `SUPER + SHIFT + N` for notifications, `SUPER + SHIFT +
+Escape` for the power menu. Escape closes them.
+
 Touchpad: three fingers sideways change workspace, up is fullscreen and down
 opens the dropdown terminal. Four fingers down close the window.
 
@@ -86,7 +91,7 @@ opens the dropdown terminal. Four fingers down close the window.
 | `install.sh` | runs the modules in `install/`; `./install.sh dotfiles` runs only one |
 | `dotfiles/` | one [stow](https://www.gnu.org/software/stow/) package per app, linked into `~` |
 | `packages/` | package lists, updated by a pacman hook on every install or remove |
-| `packages/hardware/` | drivers for each type of hardware |
+| `packages/hardware/` | drivers and firmware for each type of hardware |
 | `system/` | files installed outside the home directory |
 | `wallpapers/` | copied to `~/Pictures` |
 
