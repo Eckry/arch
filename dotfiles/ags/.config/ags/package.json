@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "check": "tsc --noEmit -p . | awk '/^[^ ]/ { own = !/^(\\.\\.\\/|@girs\\/)/ } own { print; bad = 1 } END { exit bad }'"
+  },
   "dependencies": {
     "ags": "*",
     "gnim": "*"
