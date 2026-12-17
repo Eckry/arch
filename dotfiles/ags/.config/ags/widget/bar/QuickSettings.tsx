@@ -1,8 +1,9 @@
 import AstalBluetooth from "gi://AstalBluetooth"
 import AstalNetwork from "gi://AstalNetwork"
 import { createBinding, createState, With } from "ags"
-import { Astal, Gtk } from "ags/gtk4"
 import { pauseOsd } from "../../lib/osd"
+import { panel } from "../../lib/panels"
+import * as text from "../../strings"
 import Panel, { Page } from "../quicksettings/Panel"
 
 function NetworkIcon() {
@@ -35,26 +36,16 @@ function BluetoothIcon() {
 export default function QuickSettings() {
   const [page, setPage] = createState<Page>("none")
 
-  // The bar only accepts the keyboard while the panel is open, for passwords.
-  function setKeyboard(popover: Gtk.Popover, enabled: boolean) {
-    const window = popover.get_root() as Astal.Window | null
-    if (window) window.keymode = enabled ? Astal.Keymode.ON_DEMAND : Astal.Keymode.NONE
-  }
-
   return (
-    <menubutton class="quick-settings">
+    <menubutton $={panel("quick-settings")} class="quick-settings" tooltipText={text.quickSettings.tooltip}>
       <box spacing={10}>
         <NetworkIcon />
         <BluetoothIcon />
       </box>
       <popover
         hasArrow={false}
-        onShow={(self) => {
-          setKeyboard(self, true)
-          pauseOsd(true)
-        }}
-        onClosed={(self) => {
-          setKeyboard(self, false)
+        onShow={() => pauseOsd(true)}
+        onClosed={() => {
           pauseOsd(false)
           setPage("none")
         }}

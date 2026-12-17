@@ -25,54 +25,68 @@ local function scratchpad(name)
 	end
 end
 
+-- Opens or closes one of the bar's menus (see lib/panels.ts in the AGS config).
+local function panel(name)
+	return run("ags request toggle " .. name)
+end
+
 ---- APPS ----
 
 bind(MOD .. " + RETURN", "Terminal", run("kitty"))
-bind(MOD .. " + R", "App launcher", run("hyprlauncher"))
-bind(MOD .. " + B", "Browser", run("brave"))
-bind(MOD .. " + E", "Files", run("kitty --class yazi -e yazi"))
+bind(MOD .. " + R", "Abrir una app", run("hyprlauncher"))
+bind(MOD .. " + B", "Navegador", run("brave"))
+bind(MOD .. " + E", "Archivos", run("kitty --class yazi -e yazi"))
 bind(MOD .. " + N", "Obsidian", run("obsidian"))
-bind(MOD .. " + C", "Clipboard history", popup("clipboard-menu"))
-bind(MOD .. " + I", "This list of shortcuts", popup("keybinds"))
+bind(MOD .. " + C", "Historial del portapapeles", popup("clipboard-menu"))
+bind(MOD .. " + I", "Esta lista de atajos", popup("keybinds"))
+
+---- BAR ----
+
+bind(MOD .. " + W", "Wi-Fi, Bluetooth y sonido", panel("quick-settings"))
+bind(MOD .. " + SHIFT + N", "Notificaciones", panel("notifications"))
+bind(MOD .. " + SHIFT + A", "Música: controles", panel("media"))
+bind(MOD .. " + SHIFT + B", "Batería y modo de energía", panel("energy"))
+bind(MOD .. " + SHIFT + D", "Calendario", panel("calendar"))
+bind(MOD .. " + SHIFT + Escape", "Apagar, reiniciar o suspender", panel("power"))
 
 ---- SCRATCHPADS ----
 
-bind(MOD .. " + S", "Dropdown terminal", scratchpad("terminal"))
-bind(MOD .. " + A", "Music", scratchpad("music"))
-bind(MOD .. " + D", "Quick note", scratchpad("note"))
-bind(MOD .. " + X", "Calculator", scratchpad("calculator"))
+bind(MOD .. " + S", "Terminal desplegable", scratchpad("terminal"))
+bind(MOD .. " + A", "Música", scratchpad("music"))
+bind(MOD .. " + D", "Nota rápida", scratchpad("note"))
+bind(MOD .. " + X", "Calculadora", scratchpad("calculator"))
 bind("XF86Calculator", nil, scratchpad("calculator"))
 bind(
 	MOD .. " + SHIFT + S",
-	"Hide the window with the dropdown terminal",
+	"Esconder la ventana en la terminal desplegable",
 	hl.dsp.window.move({ workspace = scratchpads.workspace("terminal") })
 )
 
 ---- WINDOWS ----
 
-bind(MOD .. " + Q", "Close the window", hl.dsp.window.close())
-bind(MOD .. " + F", "Fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-bind(MOD .. " + V", "Float or tile the window", hl.dsp.window.float({ action = "toggle" }))
-bind(MOD .. " + T", "Split side by side or stacked", hl.dsp.layout("togglesplit"))
-bind(MOD .. " + P", "Keep the window's own size in its tile", hl.dsp.window.pseudo())
-bind(MOD .. " + Z", "Resize mode: h j k l, then Escape", function()
-	hl.notification.create({ text = "Resize: h j k l, Escape to finish", timeout = 2500, icon = "info" })
+bind(MOD .. " + Q", "Cerrar la ventana", hl.dsp.window.close())
+bind(MOD .. " + F", "Pantalla completa", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+bind(MOD .. " + V", "Ventana flotante o en mosaico", hl.dsp.window.float({ action = "toggle" }))
+bind(MOD .. " + T", "Dividir lado a lado o apilado", hl.dsp.layout("togglesplit"))
+bind(MOD .. " + P", "Mantener el tamaño propio de la ventana", hl.dsp.window.pseudo())
+bind(MOD .. " + Z", "Modo redimensionar: h j k l, luego Escape", function()
+	hl.notification.create({ text = "Redimensionar: h j k l, Escape para terminar", timeout = 2500, icon = "info" })
 	hl.dispatch(hl.dsp.submap("resize"))
 end)
-bind(MOD .. " + mouse:272", "Move the window", hl.dsp.window.drag(), { mouse = true })
-bind(MOD .. " + mouse:273", "Resize the window", hl.dsp.window.resize(), { mouse = true })
+bind(MOD .. " + mouse:272", "Mover la ventana", hl.dsp.window.drag(), { mouse = true })
+bind(MOD .. " + mouse:273", "Redimensionar la ventana", hl.dsp.window.resize(), { mouse = true })
 
 local DIRECTIONS = {
-	{ key = "h", arrow = "left", x = -1, y = 0 },
-	{ key = "j", arrow = "down", x = 0, y = 1 },
-	{ key = "k", arrow = "up", x = 0, y = -1 },
-	{ key = "l", arrow = "right", x = 1, y = 0 },
+	{ key = "h", arrow = "left", name = "izquierda", x = -1, y = 0 },
+	{ key = "j", arrow = "down", name = "abajo", x = 0, y = 1 },
+	{ key = "k", arrow = "up", name = "arriba", x = 0, y = -1 },
+	{ key = "l", arrow = "right", name = "derecha", x = 1, y = 0 },
 }
 
 for _, direction in ipairs(DIRECTIONS) do
 	bind(
 		MOD .. " + " .. direction.key,
-		"Focus the window: " .. direction.arrow,
+		"Enfocar la ventana: " .. direction.name,
 		hl.dsp.focus({ direction = direction.arrow })
 	)
 end
@@ -96,32 +110,32 @@ for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
 	-- One line in the cheat sheet is enough for the ten keys.
 	local first = i == 1
-	bind(MOD .. " + " .. key, first and "Go to workspace 1 (same for 2 to 0)" or nil, hl.dsp.focus({ workspace = i }))
+	bind(MOD .. " + " .. key, first and "Ir al escritorio 1 (igual del 2 al 0)" or nil, hl.dsp.focus({ workspace = i }))
 	bind(
 		MOD .. " + SHIFT + " .. key,
-		first and "Move the window to workspace 1 (same for 2 to 0)" or nil,
+		first and "Mover la ventana al escritorio 1 (igual del 2 al 0)" or nil,
 		hl.dsp.window.move({ workspace = i })
 	)
 end
-bind(MOD .. " + mouse_down", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
-bind(MOD .. " + mouse_up", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
+bind(MOD .. " + mouse_down", "Escritorio siguiente", hl.dsp.focus({ workspace = "e+1" }))
+bind(MOD .. " + mouse_up", "Escritorio anterior", hl.dsp.focus({ workspace = "e-1" }))
 
 ---- SCREEN ----
 
-bind("Print", "Screenshot: area", run(BIN .. "screenshot region"))
-bind("SHIFT + Print", "Screenshot: whole screen", run(BIN .. "screenshot screen"))
-bind(MOD .. " + Print", "Screenshot: draw on it", run(BIN .. "screenshot edit"))
-bind("CTRL + Print", "Copy the text in an area", run(BIN .. "screen-text"))
-bind(MOD .. " + SHIFT + Print", "Record an area: start or stop", run(BIN .. "screen-record region"))
-bind(MOD .. " + CTRL + Print", "Record the whole screen: start or stop", run(BIN .. "screen-record screen"))
-bind(MOD .. " + SHIFT + C", "Copy a color from the screen", run("hyprpicker --autocopy --notify"))
+bind("Print", "Captura: una zona", run(BIN .. "screenshot region"))
+bind("SHIFT + Print", "Captura: toda la pantalla", run(BIN .. "screenshot screen"))
+bind(MOD .. " + Print", "Captura: dibujar encima", run(BIN .. "screenshot edit"))
+bind("CTRL + Print", "Copiar el texto de una zona", run(BIN .. "screen-text"))
+bind(MOD .. " + SHIFT + Print", "Grabar una zona: empezar o parar", run(BIN .. "screen-record region"))
+bind(MOD .. " + CTRL + Print", "Grabar toda la pantalla: empezar o parar", run(BIN .. "screen-record screen"))
+bind(MOD .. " + SHIFT + C", "Copiar un color de la pantalla", run("hyprpicker --autocopy --notify"))
 
 ---- SESSION ----
 
-bind(MOD .. " + Escape", "Lock", run("pidof hyprlock || hyprlock"))
+bind(MOD .. " + Escape", "Bloquear", run("pidof hyprlock || hyprlock"))
 bind(
 	MOD .. " + M",
-	"Log out",
+	"Cerrar sesión",
 	run("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 

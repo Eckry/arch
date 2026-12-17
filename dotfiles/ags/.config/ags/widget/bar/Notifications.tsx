@@ -1,9 +1,15 @@
 import { dontDisturb, hidePopups, history } from "../../lib/notifications"
+import { panel } from "../../lib/panels"
+import * as text from "../../strings"
 import History from "../notifications/History"
 
 export default function Notifications() {
   return (
-    <menubutton class="notifications">
+    <menubutton
+      $={panel("notifications")}
+      class="notifications"
+      tooltipText={history.as((list) => text.notifications.tooltip(list.length))}
+    >
       <box spacing={6}>
         <image
           iconName={dontDisturb.as((on) =>

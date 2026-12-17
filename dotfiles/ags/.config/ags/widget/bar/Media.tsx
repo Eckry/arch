@@ -2,6 +2,7 @@ import AstalMpris from "gi://AstalMpris"
 import Pango from "gi://Pango"
 import { createBinding, createComputed, With } from "ags"
 import currentPlayer from "../../lib/media"
+import { panel } from "../../lib/panels"
 import { oneLine } from "../../utils/format"
 import MediaPanel from "../media/MediaPanel"
 import PlayButton from "../media/PlayButton"
@@ -13,7 +14,7 @@ function NowPlaying({ player }: { player: AstalMpris.Player }) {
   return (
     <box>
       <PlayButton player={player} class="media-toggle" iconSize={14} />
-      <menubutton class="media">
+      <menubutton $={panel("media")} class="media">
         <label
           label={createComputed(() =>
             oneLine([title() || player.identity, artist()].filter(Boolean).join(" · ")),
