@@ -31,4 +31,17 @@ gpu_profiles() {
   done
 }
 
-{ cpu_profile; gpu_profiles; } | sort -u
+# Laptop audio with a DSP needs Sound Open Firmware: Intel shows it as a
+# "multimedia audio controller" (class 0x0401), AMD as its ACP (0x0480).
+# Plain HD Audio (0x0403) works without it.
+audio_profile() {
+  local device
+  for device in "$SYSROOT"/sys/bus/pci/devices/*; do
+    [[ -f $device/class ]] || continue
+    case "$(<"$device/vendor") $(<"$device/class")" in
+      "0x8086 0x0401"* | "0x1022 0x0480"*) echo audio-sof; return ;;
+    esac
+  done
+}
+
+{ cpu_profile; gpu_profiles; audio_profile; } | sort -u
