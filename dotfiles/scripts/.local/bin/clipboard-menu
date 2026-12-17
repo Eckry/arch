@@ -24,8 +24,8 @@ fi
 
 # fzf fails when the menu is closed without choosing.
 entry="$(cliphist list | fzf --delimiter=$'\t' --with-nth=2.. --no-sort \
-  --layout=reverse --prompt='Clipboard > ' \
-  --header=$'Enter: copy   Ctrl+X: delete\nCtrl+Alt+X: delete everything' \
+  --layout=reverse --prompt='Portapapeles > ' \
+  --header=$'Enter: copiar   Ctrl+X: borrar\nCtrl+Alt+X: borrar todo' \
   --preview="$self preview {}" --preview-window=right,50%,wrap \
   --bind='ctrl-x:execute-silent(printf "%s" {} | cliphist delete)+reload(cliphist list)' \
   --bind='ctrl-alt-x:execute-silent(cliphist wipe)+abort')" || exit 0

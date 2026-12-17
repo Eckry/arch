@@ -7,11 +7,12 @@ set -euo pipefail
 JQ='
   def mods: [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]] as $names
     | . as $mask | [$names[] | select(($mask / .[0] | floor) % 2 == 1) | .[1]];
-  def name: {"mouse:272": "left drag", "mouse:273": "right drag",
-    "mouse_down": "wheel down", "mouse_up": "wheel up"}[.]
+  def name: {"mouse:272": "arrastrar con clic izquierdo",
+    "mouse:273": "arrastrar con clic derecho",
+    "mouse_down": "rueda abajo", "mouse_up": "rueda arriba"}[.]
     // (if length == 1 then ascii_upcase else . end);
   .[] | select(.description != "")
   | [((.modmask | mods) + [.key | name] | join(" + ")), .description] | @tsv'
 
 hyprctl binds -j | jq -r "$JQ" | column -t -s $'\t' |
-  fzf --no-sort --layout=reverse --prompt='Shortcuts > ' >/dev/null || true
+  fzf --no-sort --layout=reverse --prompt='Atajos > ' >/dev/null || true

@@ -32,13 +32,13 @@ select_target "$@" || exit 0
 mkdir -p "$DIR"
 file="$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
 
-notify --expire-time=2000 "Recording" "Press the same keys to stop"
+notify --expire-time=2000 "Grabando" "Pulsa las mismas teclas para parar"
 # Most players need an even size and this pixel format.
 if wf-recorder "${target_args[@]}" -f "$file" --audio=@DEFAULT_MONITOR@ \
   -F "crop=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" >/dev/null 2>&1; then
   wl-copy --type text/uri-list "file://$file"
-  notify "Recording saved and copied" "$file"
+  notify "Grabación guardada y copiada" "$file"
 else
-  notify --urgency=critical "The recording failed"
+  notify --urgency=critical "La grabación falló"
   exit 1
 fi

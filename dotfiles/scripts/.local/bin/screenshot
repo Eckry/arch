@@ -31,4 +31,4 @@ fi
 
 grim "${grim_args[@]}" "$file"
 wl-copy --type image/png < "$file"
-notify-send --app-name=screenshot --icon="$file" "Screenshot copied" "$file"
+notify-send --app-name=screenshot --icon="$file" "Captura copiada" "$file"
