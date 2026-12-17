@@ -1,6 +1,7 @@
 import { createBinding, createComputed } from "ags"
 import { Gtk } from "ags/gtk4"
-import battery, { describe } from "../../lib/battery"
+import battery from "../../lib/battery"
+import * as text from "../../strings"
 import { percent } from "../../utils/format"
 
 /** Charge, time left and a bar with the level. */
@@ -18,7 +19,7 @@ export default function BatteryStatus() {
           <label class="battery-percent numeric" label={percentage.as(percent)} xalign={0} />
           <label
             class="battery-time"
-            label={createComputed(() => describe(charging(), timeToEmpty(), timeToFull()))}
+            label={createComputed(() => text.battery.status(charging(), timeToEmpty(), timeToFull()))}
             xalign={0}
           />
         </box>

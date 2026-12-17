@@ -8,15 +8,23 @@ import { keepOrder, sameData, sameItems } from "../utils/order"
 import {
   activeNetwork,
   connect,
+  ConnectError,
+  ConnectFailure,
   disconnect,
   isEnterprise,
-  PasswordError,
   requiresPassword,
   savedProfiles,
   scan,
   signalIcon,
   strongestPerNetwork,
 } from "./wifi"
+
+/** What is happening with a network now, or "" for nothing. */
+export type NetworkStatus =
+  | ""
+  | "connecting"
+  | "enterprise"
+  | Exclude<ConnectFailure, "needs-password">
 
 /** A plain copy of a network: rows never hold an access point that may be gone. */
 export interface NetworkInfo {
@@ -25,8 +33,7 @@ export interface NetworkInfo {
   secured: boolean
   known: boolean
   active: boolean
-  /** What is happening now, like "Conectando…" or an error, or empty. */
-  status: string
+  status: NetworkStatus
   /** The last attempt needs a password. */
   asking: boolean
 }
@@ -44,7 +51,7 @@ export class WifiNetworks {
   #device: NM.DeviceWifi
   #setNetworks: Setter<Map<string, NetworkInfo>>
   #setOrder: Setter<string[]>
-  #statuses = new Map<string, string>()
+  #statuses = new Map<string, NetworkStatus>()
   #asking = new Set<string>()
   #connecting: string | null = null
   #visible = false
@@ -109,7 +116,7 @@ export class WifiNetworks {
     this.#setOrder(this.#visible ? keepOrder(this.order.peek(), sorted) : sorted)
   }
 
-  #setStatus(ssid: string, status: string, asking = false) {
+  #setStatus(ssid: string, status: NetworkStatus, asking = false) {
     if (status) this.#statuses.set(ssid, status)
     else this.#statuses.delete(ssid)
     if (asking) this.#asking.add(ssid)
@@ -143,19 +150,19 @@ export class WifiNetworks {
     if (!network) return
 
     const ap = strongestPerNetwork(this.#device).get(ssid)
-    if (ap && isEnterprise(ap)) return this.#setStatus(ssid, "Red empresarial: usa nmtui")
+    if (ap && isEnterprise(ap)) return this.#setStatus(ssid, "enterprise")
 
     this.#connecting = ssid
-    this.#setStatus(ssid, "Conectando…", network.asking)
+    this.#setStatus(ssid, "connecting", network.asking)
     try {
       await connect(this.#device, ssid, password)
       this.#setStatus(ssid, "")
     } catch (error) {
-      const asking = error instanceof PasswordError
+      // NetworkManager's own errors are long and technical: they only go to the log.
+      const reason = error instanceof ConnectError ? error.reason : "failed"
+      const asking = reason === "needs-password" || reason === "wrong-password"
       if (!asking) logger.error("wifi:", error)
-      // NetworkManager's own errors are long and technical.
-      const message = error instanceof GLib.Error ? "No se pudo conectar" : (error as Error).message
-      this.#setStatus(ssid, message, asking)
+      this.#setStatus(ssid, reason === "needs-password" ? "" : reason, asking)
     } finally {
       this.#connecting = null
     }

@@ -1,15 +1,17 @@
 import { createState } from "ags"
 import { Gtk } from "ags/gtk4"
-import { powerActions } from "../../lib/power"
+import { panel } from "../../lib/panels"
+import { PowerActionId, powerActions } from "../../lib/power"
+import * as text from "../../strings"
 
 export default function Power() {
-  // Label of the action waiting for a second click.
-  const [confirming, setConfirming] = createState("")
+  // The action waiting for a second click.
+  const [confirming, setConfirming] = createState<PowerActionId | null>(null)
   let popover: Gtk.Popover
 
   function press(action: (typeof powerActions)[number]) {
-    if (action.confirm && confirming.peek() !== action.label) {
-      setConfirming(action.label)
+    if (action.confirm && confirming.peek() !== action.id) {
+      setConfirming(action.id)
       return
     }
     popover.popdown()
@@ -17,30 +19,32 @@ export default function Power() {
   }
 
   return (
-    <menubutton class="power">
+    <menubutton $={panel("power")} class="power" tooltipText={text.power.tooltip}>
       <image iconName="system-shutdown-symbolic" pixelSize={16} />
       <popover
         $={(self) => (popover = self)}
         hasArrow={false}
-        onClosed={() => setConfirming("")}
+        onClosed={() => setConfirming(null)}
       >
         <box class="power-menu" orientation={Gtk.Orientation.VERTICAL} spacing={2}>
-          {powerActions.map((action) => (
-            <button
-              class={confirming.as((label) => (label === action.label ? "row confirm" : "row"))}
-              onClicked={() => press(action)}
-            >
-              <box spacing={10}>
-                <image iconName={action.icon} pixelSize={16} />
-                <label
-                  xalign={0}
-                  label={confirming.as((label) =>
-                    label === action.label ? `¿${action.label}?` : action.label,
-                  )}
-                />
-              </box>
-            </button>
-          ))}
+          {powerActions.map((action) => {
+            const label = text.power.actions[action.id]
+            const waiting = confirming.as((id) => id === action.id)
+            return (
+              <button
+                class={waiting.as((on) => (on ? "row confirm" : "row"))}
+                onClicked={() => press(action)}
+              >
+                <box spacing={10}>
+                  <image iconName={action.icon} pixelSize={16} />
+                  <label
+                    xalign={0}
+                    label={waiting.as((on) => (on ? text.power.confirm(label) : label))}
+                  />
+                </box>
+              </button>
+            )
+          })}
         </box>
       </popover>
     </menubutton>

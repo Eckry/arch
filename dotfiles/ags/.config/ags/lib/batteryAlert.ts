@@ -1,6 +1,7 @@
 import { execAsync } from "ags/process"
 import battery, { CRITICAL, LOW } from "./battery"
 import { logger } from "../utils/debug"
+import * as text from "../strings"
 
 function notify(urgency: "normal" | "critical", percentage: number) {
   execAsync([
@@ -8,8 +9,8 @@ function notify(urgency: "normal" | "critical", percentage: number) {
     "--app-name=battery",
     "--icon=battery-caution-symbolic",
     `--urgency=${urgency}`,
-    "Batería baja",
-    `Queda ${Math.round(percentage * 100)}%`,
+    text.battery.lowTitle,
+    text.battery.lowBody(percentage),
   ]).catch((error) => logger.error("battery alert:", error))
 }
 

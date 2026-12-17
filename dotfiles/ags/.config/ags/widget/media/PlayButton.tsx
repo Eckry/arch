@@ -1,5 +1,6 @@
 import AstalMpris from "gi://AstalMpris"
 import { createBinding } from "ags"
+import * as text from "../../strings"
 
 interface Props {
   player: AstalMpris.Player
@@ -11,7 +12,7 @@ export default function PlayButton({ player, class: className, iconSize }: Props
   const { PLAYING } = AstalMpris.PlaybackStatus
 
   return (
-    <button class={className} onClicked={() => player.play_pause()}>
+    <button class={className} tooltipText={text.media.playPause} onClicked={() => player.play_pause()}>
       <image
         iconName={createBinding(player, "playbackStatus").as((status) =>
           status === PLAYING ? "media-playback-pause-symbolic" : "media-playback-start-symbolic",

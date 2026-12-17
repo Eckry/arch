@@ -1,6 +1,7 @@
 import { Accessor } from "ags"
 import { Gtk } from "ags/gtk4"
 import Pango from "gi://Pango"
+import * as text from "../../strings"
 
 interface Props {
   icon: Accessor<string>
@@ -34,7 +35,12 @@ export default function Tile(props: Props) {
           </box>
         </box>
       </button>
-      <button class="tile-arrow" sensitive={active} onClicked={onExpand}>
+      <button
+        class="tile-arrow"
+        sensitive={active}
+        tooltipText={expanded.as((open) => (open ? text.quickSettings.hideList : text.quickSettings.showList))}
+        onClicked={onExpand}
+      >
         <image
           iconName={expanded.as((open) => (open ? "pan-up-symbolic" : "pan-down-symbolic"))}
           pixelSize={16}

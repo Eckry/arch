@@ -3,31 +3,14 @@ import { createBinding } from "ags"
 
 export interface ProfileOption {
   name: string
-  label: string
-  description: string
   icon: string
 }
 
 // In the order they are shown: from saving battery to full speed.
 const OPTIONS: ProfileOption[] = [
-  {
-    name: "power-saver",
-    label: "Ahorro",
-    description: "Más batería, menos velocidad",
-    icon: "power-profile-power-saver-symbolic",
-  },
-  {
-    name: "balanced",
-    label: "Equilibrado",
-    description: "Velocidad y consumo normales",
-    icon: "power-profile-balanced-symbolic",
-  },
-  {
-    name: "performance",
-    label: "Rendimiento",
-    description: "Máxima velocidad, más consumo",
-    icon: "power-profile-performance-symbolic",
-  },
+  { name: "power-saver", icon: "power-profile-power-saver-symbolic" },
+  { name: "balanced", icon: "power-profile-balanced-symbolic" },
+  { name: "performance", icon: "power-profile-performance-symbolic" },
 ]
 
 const daemon = AstalPowerProfiles.get_default()

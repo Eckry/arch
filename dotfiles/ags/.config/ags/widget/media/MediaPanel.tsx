@@ -2,6 +2,7 @@ import AstalMpris from "gi://AstalMpris"
 import Pango from "gi://Pango"
 import { createBinding } from "ags"
 import { Gtk } from "ags/gtk4"
+import * as text from "../../strings"
 import { clockTime } from "../../utils/format"
 import PlayButton from "./PlayButton"
 
@@ -77,6 +78,7 @@ export default function MediaPanel({ player }: Props) {
       <box halign={Gtk.Align.CENTER} spacing={16}>
         <button
           class="media-button"
+          tooltipText={text.media.previous}
           sensitive={createBinding(player, "canGoPrevious")}
           onClicked={() => player.previous()}
         >
@@ -85,6 +87,7 @@ export default function MediaPanel({ player }: Props) {
         <PlayButton player={player} class="media-button main" iconSize={22} />
         <button
           class="media-button"
+          tooltipText={text.media.next}
           sensitive={createBinding(player, "canGoNext")}
           onClicked={() => player.next()}
         >

@@ -8,6 +8,9 @@ import { setDiscovery, toggleDevice } from "./bluetooth"
 
 type Device = AstalBluetooth.Device
 
+/** What is happening with a device now, or "" for nothing. */
+export type DeviceStatus = "" | "connecting" | "disconnecting" | "failed"
+
 /** A plain copy of a device: rows never hold an Astal object that may be gone. */
 export interface DeviceInfo {
   address: string
@@ -16,16 +19,14 @@ export interface DeviceInfo {
   paired: boolean
   connected: boolean
   battery: number
-  /** What is happening now, like "Conectando…", or empty. */
-  status: string
+  status: DeviceStatus
 }
 
 const WATCHED = ["name", "icon", "paired", "connected", "battery-percentage"]
-const FAILED = "Falló"
 
 const bluetooth = AstalBluetooth.get_default()
 const tracked = new Map<string, { device: Device; handlers: number[] }>()
-const statuses = new Map<string, string>()
+const statuses = new Map<string, DeviceStatus>()
 const busy = new Set<string>()
 
 const [devices, setDevices] = createState(new Map<string, DeviceInfo>(), {
@@ -106,7 +107,7 @@ bluetooth.get_devices().forEach(track)
 const updateDiscovery = () => setDiscovery(bluetooth.adapter, listVisible)
 bluetooth.connect("notify::is-powered", updateDiscovery)
 
-function setStatus(address: string, status: string) {
+function setStatus(address: string, status: DeviceStatus) {
   if (status) statuses.set(address, status)
   else statuses.delete(address)
   refresh()
@@ -117,7 +118,7 @@ export function setListVisible(visible: boolean) {
   if (listVisible === visible) return
   listVisible = visible
   if (visible) {
-    for (const [address, status] of statuses) if (status === FAILED) statuses.delete(address)
+    for (const [address, status] of statuses) if (status === "failed") statuses.delete(address)
   }
   updateDiscovery()
   refresh()
@@ -129,13 +130,13 @@ export async function toggle(address: string) {
   if (!device || busy.has(address)) return
 
   busy.add(address)
-  setStatus(address, device.paired && device.connected ? "Desconectando…" : "Conectando…")
+  setStatus(address, device.paired && device.connected ? "disconnecting" : "connecting")
   try {
     await toggleDevice(device)
     setStatus(address, "")
   } catch (error) {
     logger.error("bluetooth:", error)
-    setStatus(address, FAILED)
+    setStatus(address, "failed")
   } finally {
     busy.delete(address)
   }

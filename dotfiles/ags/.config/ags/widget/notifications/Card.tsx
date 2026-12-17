@@ -2,6 +2,7 @@ import AstalNotifd from "gi://AstalNotifd"
 import GLib from "gi://GLib"
 import Pango from "gi://Pango"
 import { Gdk, Gtk } from "ags/gtk4"
+import * as text from "../../strings"
 import { safeMarkup } from "../../utils/markup"
 
 interface Props {
@@ -94,7 +95,12 @@ export default function Card({ notification }: Props) {
             maxWidthChars={34}
           />
         </box>
-        <button class="close" valign={Gtk.Align.START} onClicked={() => notification.dismiss()}>
+        <button
+          class="close"
+          valign={Gtk.Align.START}
+          tooltipText={text.notifications.close}
+          onClicked={() => notification.dismiss()}
+        >
           <image iconName="window-close-symbolic" pixelSize={14} />
         </button>
       </box>

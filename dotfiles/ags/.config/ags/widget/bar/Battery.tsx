@@ -1,6 +1,8 @@
 import { createBinding, createComputed } from "ags"
-import battery, { describe, LOW } from "../../lib/battery"
+import battery, { LOW } from "../../lib/battery"
+import { panel } from "../../lib/panels"
 import { activeIcon, availableProfiles } from "../../lib/powerProfiles"
+import * as text from "../../strings"
 import EnergyPanel from "../energy/EnergyPanel"
 import Percent from "../shared/Percent"
 
@@ -23,10 +25,11 @@ export default function Battery() {
 
   return (
     <menubutton
+      $={panel("energy")}
       class={status}
       visible={present.as((on) => on || hasProfiles)}
       tooltipText={createComputed(() =>
-        present() ? describe(charging(), timeToEmpty(), timeToFull()) : "Modo de energía",
+        present() ? text.battery.status(charging(), timeToEmpty(), timeToFull()) : text.energy.title,
       )}
     >
       <box spacing={6}>

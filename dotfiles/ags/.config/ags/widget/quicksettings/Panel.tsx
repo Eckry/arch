@@ -5,6 +5,7 @@ import { Accessor, createBinding, createComputed, With } from "ags"
 import { Gtk } from "ags/gtk4"
 import { anyConnected } from "../../lib/bluetoothDevices"
 import brightness from "../../lib/brightness"
+import * as text from "../../strings"
 import LevelSlider from "../shared/LevelSlider"
 import Tile from "../shared/Tile"
 import BluetoothList from "./BluetoothList"
@@ -35,9 +36,11 @@ function WifiTile(props: TileProps & { wifi: AstalNetwork.Wifi }) {
 
   return (
     <Tile
-      title="Wi-Fi"
+      title={text.wifi.title}
       icon={createBinding(wifi, "iconName")}
-      status={createComputed(() => (enabled() ? ssid() || "Sin conexión" : "Apagado"))}
+      status={createComputed(() =>
+        enabled() ? ssid() || text.wifi.disconnected : text.quickSettings.off,
+      )}
       active={enabled}
       expanded={expanded}
       onToggle={() => toggle(!wifi.enabled, (on) => (wifi.enabled = on), props)}
@@ -52,10 +55,14 @@ function BluetoothTile(props: TileProps & { adapter: AstalBluetooth.Adapter }) {
 
   return (
     <Tile
-      title="Bluetooth"
+      title={text.bluetooth.title}
       icon={powered.as((on) => (on ? "bluetooth-active-symbolic" : "bluetooth-disabled-symbolic"))}
       status={createComputed(() =>
-        powered() ? (anyConnected() ? "Conectado" : "Encendido") : "Apagado",
+        powered()
+          ? anyConnected()
+            ? text.bluetooth.connected
+            : text.bluetooth.on
+          : text.quickSettings.off,
       )}
       active={powered}
       expanded={expanded}
@@ -114,8 +121,8 @@ export default function Panel({ page, onPage }: Props) {
         <BluetoothList shown={shown("bluetooth")} />
       </box>
 
-      <AudioSlider endpoint={defaultSpeaker} tooltip="Silenciar" />
-      <AudioSlider endpoint={defaultMicrophone} tooltip="Silenciar micrófono" />
+      <AudioSlider endpoint={defaultSpeaker} tooltip={text.quickSettings.mute} />
+      <AudioSlider endpoint={defaultMicrophone} tooltip={text.quickSettings.muteMicrophone} />
       {brightness && (
         <LevelSlider
           icon="display-brightness-symbolic"

@@ -13,8 +13,17 @@ const TIMEOUT_SECONDS = 40
 const KEY_MGMT_802_1X = 0x200
 const PRIVACY = 0x1 // NM.80211ApFlags.PRIVACY
 
-/** The network needs a password, or the one given is wrong. */
-export class PasswordError extends Error {}
+/** Why connect() failed, for the UI to explain. */
+export type ConnectFailure = "needs-password" | "wrong-password" | "unavailable" | "failed"
+
+export class ConnectError extends Error {
+  readonly reason: ConnectFailure
+
+  constructor(reason: ConnectFailure) {
+    super(reason)
+    this.reason = reason
+  }
+}
 
 /** The network name, or "" for a hidden one. */
 export function ssidOf(ap: AccessPoint) {
@@ -156,21 +165,20 @@ function forget(profiles: NM.RemoteConnection[]) {
 export async function connect(device: Device, ssid: string, password?: string) {
   // Looked up now: access points come and go while the list is open.
   const ap = strongestPerNetwork(device).get(ssid)
-  if (!ap) throw new Error("Red no disponible")
+  if (!ap) throw new ConnectError("unavailable")
 
   const [profile] = savedProfiles(device, ap)
   const secured = requiresPassword(ap)
-  if (!profile && secured && !password) throw new PasswordError()
+  if (!profile && secured && !password) throw new ConnectError("needs-password")
 
   const connection = await (profile
     ? activateKnown(device, ap, profile)
     : activateNew(device, ap, password))
   if (await waitUntilActive(connection)) return
 
-  if (profile) throw new Error("No se pudo conectar")
+  if (profile) throw new ConnectError("failed")
   // Profiles made by this attempt, read again: the access point may be gone.
   const current = strongestPerNetwork(device).get(ssid)
   if (current) forget(savedProfiles(device, current))
-  if (secured) throw new PasswordError("Contraseña incorrecta")
-  throw new Error("No se pudo conectar")
+  throw new ConnectError(secured ? "wrong-password" : "failed")
 }

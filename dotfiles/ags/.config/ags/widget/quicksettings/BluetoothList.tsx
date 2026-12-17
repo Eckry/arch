@@ -2,14 +2,15 @@ import Pango from "gi://Pango"
 import { Accessor, For, onCleanup } from "ags"
 import { Gtk } from "ags/gtk4"
 import { DeviceInfo, devices, order, setListVisible, toggle } from "../../lib/bluetoothDevices"
+import * as text from "../../strings"
 import { percent } from "../../utils/format"
 
 function statusOf(device?: DeviceInfo) {
   if (!device) return ""
-  if (device.status) return device.status
-  if (!device.paired) return "Nuevo"
+  if (device.status) return text.bluetooth.status[device.status]
+  if (!device.paired) return text.bluetooth.new
   if (!device.connected) return ""
-  return device.battery > 0 ? percent(device.battery) : "Conectado"
+  return device.battery > 0 ? percent(device.battery) : text.bluetooth.connected
 }
 
 function Device({ address }: { address: string }) {
@@ -51,7 +52,7 @@ export default function BluetoothList({ shown }: { shown: Accessor<boolean> }) {
         <label
           class="empty"
           visible={order.as((all) => all.length === 0)}
-          label="Buscando dispositivos…"
+          label={text.bluetooth.searching}
         />
         {/* For adds its rows at the end of its parent, so it gets its own box. */}
         <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>

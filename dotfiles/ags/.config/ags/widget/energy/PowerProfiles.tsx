@@ -1,8 +1,10 @@
 import { Gtk } from "ags/gtk4"
 import { activeProfile, ProfileOption, setProfile } from "../../lib/powerProfiles"
+import * as text from "../../strings"
 
-function Profile({ name, label, description, icon }: ProfileOption) {
+function Profile({ name, icon }: ProfileOption) {
   const active = activeProfile.as((current) => current === name)
+  const { label, description } = text.energy.profiles[name] ?? { label: name, description: "" }
 
   return (
     <button class={active.as((on) => (on ? "profile active" : "profile"))} onClicked={() => setProfile(name)}>
@@ -22,7 +24,7 @@ function Profile({ name, label, description, icon }: ProfileOption) {
 export default function PowerProfiles({ profiles }: { profiles: ProfileOption[] }) {
   return (
     <box class="profiles" orientation={Gtk.Orientation.VERTICAL} spacing={4}>
-      <label class="section" label="Modo de energía" xalign={0} />
+      <label class="section" label={text.energy.title} xalign={0} />
       {profiles.map((profile) => (
         <Profile {...profile} />
       ))}

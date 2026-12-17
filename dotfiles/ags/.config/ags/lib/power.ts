@@ -2,8 +2,10 @@ import { execAsync } from "ags/process"
 import { logger } from "../utils/debug"
 import { runCommand } from "./hyprland"
 
+export type PowerActionId = "lock" | "suspend" | "reboot" | "poweroff"
+
 interface PowerAction {
-  label: string
+  id: PowerActionId
   icon: string
   confirm: boolean
   run: () => void
@@ -15,26 +17,26 @@ const systemctl = (verb: string) => () => {
 
 export const powerActions: PowerAction[] = [
   {
-    label: "Bloquear",
+    id: "lock",
     icon: "system-lock-screen-symbolic",
     confirm: false,
     // Started by Hyprland: if the bar restarts, the screen stays locked.
     run: () => runCommand("pidof hyprlock || hyprlock"),
   },
   {
-    label: "Suspender",
+    id: "suspend",
     icon: "weather-clear-night-symbolic",
     confirm: false,
     run: systemctl("suspend"),
   },
   {
-    label: "Reiniciar",
+    id: "reboot",
     icon: "system-reboot-symbolic",
     confirm: true,
     run: systemctl("reboot"),
   },
   {
-    label: "Apagar",
+    id: "poweroff",
     icon: "system-shutdown-symbolic",
     confirm: true,
     run: systemctl("poweroff"),
